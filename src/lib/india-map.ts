@@ -25,5 +25,6 @@ export const INDIA_CITY_PINS: CityPin[] = [
   { name: "Kolkata", x: 220.9, y: 175.2, aliases: ["kolkata", "calcutta"] },
   { name: "Ahmedabad", x: 58.9, y: 171.7, aliases: ["ahmedabad", "gandhinagar"] },
   { name: "Jaipur", x: 92.7, y: 129.3, aliases: ["jaipur"] },
+  { name: "Lucknow", x: 144.1, y: 130.2, aliases: ["lucknow"] },
   { name: "Kochi", x: 94.2, y: 319.3, aliases: ["kochi", "cochin", "ernakulam"] },
 ];
