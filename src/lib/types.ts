@@ -6,7 +6,6 @@ export const JOB_TYPES = [
   "Freelance",
 ] as const;
 
-export type JobType = (typeof JOB_TYPES)[number];
 
 export interface Company {
   id: string;

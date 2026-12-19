@@ -64,11 +64,6 @@ components:
     textColor: "{colors.paper}"
     rounded: "{rounded.none}"
     padding: "11px 18px"
-  button-paper:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.none}"
-    padding: "11px 18px"
   stamp-tag:
     backgroundColor: "{colors.paper}"
     textColor: "{colors.stamp-red}"
@@ -125,14 +120,14 @@ A restrained four-ink print palette on a deep green ground, with paper as the li
 
 ## Typography
 
-**Display Fonts:** Anton (self-hosted WOFF2, latin + latin-ext), always uppercase, for notice headlines and job titles. **Body Fonts:** Barlow 400/500/600/700 (self-hosted WOFF2), for reading copy, labels and controls.
+**Display Fonts:** Anton (self-hosted WOFF2, latin + latin-ext), always uppercase, for notice headlines and job titles. **Body Fonts:** Barlow 400/600/700 (self-hosted WOFF2), for reading copy, labels and controls.
 
 ### Hierarchy
 - **Display** (Anton 400, uppercase, `clamp(2.9rem, 7.4vw, 5.4rem)`, line-height 0.95, tracking 0.01em): landing headline only; never sentence case.
 - **Headline** (Anton 400, uppercase, 1.5–3rem / 24–48px, line-height 0.95): page titles, section headings and job notice titles.
 - **Body** (Barlow 400, 15–19px, line-height 1.5–1.65, measured to ≤62ch): descriptions, application messages and explanatory copy.
 - **Label** (Barlow 700, 10–12px, uppercase, tracking 0.12–0.18em): navigation, field labels, company names above notice titles, counts and metadata tags.
-- **Data** (Barlow 500–700, tabular numerals where possible): salaries in Indian digit grouping (`₹14,00,000/yr`, internship stipends `/mo`) and dates (`19 Dec 2026`).
+- **Data** (Barlow 600–700, tabular numerals where possible): salaries in Indian digit grouping (`₹14,00,000/yr`, internship stipends `/mo`) and dates (`19 Dec 2026`).
 
 **The Headline Upper Rule.** Anton is never set in sentence case or mixed case; every display line is written uppercase by CSS, while the underlying copy stays in normal sentence case.
 
@@ -170,7 +165,7 @@ Flat ink on paper. The only elevated object is a paper sheet: it carries a singl
 - **Nav Strip** — a full-width paper sheet, 20px side padding, centered pin on desktop, Anton wordmark "HireForge", uppercase Barlow label links that underline in stamp red, Clerk `UserButton` when signed in, "Sign in" underline link plus ink "Sign up" and tilted stamp-red "Post a job" buttons. Mobile uses a native `<details>` menu holding the same links in a paper sheet.
 - **Search Slip** — dashed bordered GET form (`/jobs`) with four cells: role/skill input, location input, role type Select Menu, and solid ink "Search" block. Labels sit above values; values use Anton; placeholders are ink at 65%.
 - **Select Menu** — custom accessible combobox (button `role="combobox"` + `role="listbox"` options, arrow/Home/End/Enter/Escape keyboard support, hidden input for GET/POST forms) styled as a square paper-light panel with 2px ink border and sheet shadow; the active option inverts to ink with paper text and a mark-yellow check on the selected row. Used in the search slip and job forms.
-- **Buttons** — `.btn-ink` (ink fill, paper text), `.btn-stamp` (stamp-red fill, paper text), `.btn-paper` (paper fill, ink text), `.btn-outline` (2px ink border, transparent; fills ink on hover). All are square, Barlow 700 uppercase 0.82rem, 0.09em tracking, 11px 18px padding; hover swaps fill at 120ms hard steps; disabled drops to 50% opacity; focus draws the ink outline inside paper sheets and the yellow outline on the board.
+- **Buttons** — `.btn-ink` (ink fill, paper text), `.btn-stamp` (stamp-red fill, paper text), `.btn-outline` (2px ink border, transparent; fills ink on hover). All are square, Barlow 700 uppercase 0.82rem, 0.09em tracking, 11px 18px padding; hover swaps fill at 120ms hard steps; disabled drops to 50% opacity; focus draws the ink outline inside paper sheets and the yellow outline on the board.
 - **Stamp Tag** — inline-block stamp border rotated -2deg for role type; `stamp-ink` variant in current ink for "External". Never interactive.
 - **Inputs & Textarea** — `.input`: paper-light fill, 2px ink/28% border, square, 10px 12px padding, ink text, 65% ink placeholder, ink border on focus, stamp-red border when invalid; labels use `.field-label`.
 - **Dialog** — Radix dialog over an 85% board-deep overlay; content is a paper sheet up to 90vh tall with a Lucide X close control, used for the job application form and its success state.

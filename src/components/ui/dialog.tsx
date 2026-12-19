@@ -8,7 +8,6 @@ import { cn } from "@/lib/utils";
 
 const Dialog = DialogPrimitive.Root;
 const DialogTrigger = DialogPrimitive.Trigger;
-const DialogClose = DialogPrimitive.Close;
 
 function DialogOverlay({
   className,
@@ -25,11 +24,8 @@ function DialogOverlay({
 function DialogContent({
   className,
   children,
-  showCloseButton = true,
   ...props
-}: React.ComponentProps<typeof DialogPrimitive.Content> & {
-  showCloseButton?: boolean;
-}) {
+}: React.ComponentProps<typeof DialogPrimitive.Content>) {
   return (
     <DialogPrimitive.Portal>
       <DialogOverlay />
@@ -41,14 +37,12 @@ function DialogContent({
         {...props}
       >
         {children}
-        {showCloseButton && (
-          <DialogPrimitive.Close
-            className="absolute top-4 right-4 cursor-pointer p-1 text-ink/70 hover:text-ink"
-            aria-label="Close"
-          >
-            <X className="size-5" />
-          </DialogPrimitive.Close>
-        )}
+        <DialogPrimitive.Close
+          className="absolute top-4 right-4 cursor-pointer p-1 text-ink/70 hover:text-ink"
+          aria-label="Close"
+        >
+          <X className="size-5" />
+        </DialogPrimitive.Close>
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>
   );
@@ -84,7 +78,6 @@ function DialogDescription({
 
 export {
   Dialog,
-  DialogClose,
   DialogContent,
   DialogDescription,
   DialogHeader,

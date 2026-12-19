@@ -2,7 +2,7 @@ import { getSupabase } from "./supabase";
 import type { Application, Company, Job } from "./types";
 import { isUuid } from "./validation";
 
-export type CompanyWithJobs = Company & { jobs: Job[] };
+type CompanyWithJobs = Company & { jobs: Job[] };
 
 export async function listJobs(): Promise<Job[]> {
   const { data, error } = await getSupabase()

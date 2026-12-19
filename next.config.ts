@@ -2,16 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   experimental: {
-    optimizePackageImports: [
-      "lucide-react",
-      "@radix-ui/react-dialog",
-      "@radix-ui/react-select",
-      "@radix-ui/react-tabs",
-      "class-variance-authority",
-    ],
-  },
-  images: {
-    formats: ["image/avif", "image/webp"],
+    optimizePackageImports: ["lucide-react", "@radix-ui/react-dialog"],
   },
   poweredByHeader: false,
   compiler: {

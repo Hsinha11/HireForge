@@ -4,25 +4,6 @@ import { isAdmin } from "@/lib/auth";
 import { getSupabase } from "@/lib/supabase";
 import { cleanText, isHttpUrl, normalizeJobType, parseSalary } from "@/lib/validation";
 
-export async function GET() {
-  if (!(await isAdmin())) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  }
-
-  const { data: jobs, error } = await getSupabase()
-    .from("jobs")
-    .select("*")
-    .eq("posted_by", "admin")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error("Error fetching admin jobs:", error);
-    return NextResponse.json({ error: "Failed to fetch jobs" }, { status: 500 });
-  }
-
-  return NextResponse.json(jobs ?? []);
-}
-
 export async function POST(request: NextRequest) {
   if (!(await isAdmin())) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
