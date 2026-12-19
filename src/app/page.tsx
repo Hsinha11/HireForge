@@ -1,78 +1,129 @@
-"use client";
-import Footer from "@/components/Footer";
-import Hero from "@/components/Hero";
+import Link from "next/link";
 import Navbar from "@/components/Navbar";
-// import Link from "next/link";
+import Footer from "@/components/Footer";
+import SearchSlip from "@/components/SearchSlip";
+import JobNotice from "@/components/JobNotice";
+import { listJobs } from "@/lib/data";
+import { ArrowRight } from "lucide-react";
 
-import { Card, CardContent } from "@/components/ui/card";
-import {
-    Carousel,
-    CarouselContent,
-    CarouselItem,
-    CarouselNext,
-    CarouselPrevious,
-} from "@/components/ui/carousel";
+export const dynamic = "force-dynamic";
 
-const reviews = [
-    {
-        name: "Sana R.",
-        role: "Frontend Developer",
-        text: "I landed my dream job through this platform in just 2 weeks. The interface is clean and intuitive!",
-    },
-    {
-        name: "Ravi K.",
-        role: "Hiring Manager, TechCorp",
-        text: "The candidate quality here is unmatched. We filled 3 positions in a week.",
-    },
-    {
-        name: "Neha S.",
-        role: "Backend Engineer",
-        text: "Super easy to apply and filter jobs. The process was seamless from start to finish!",
-    },
-];
-export default function HomePage() {
-    return (
-        <>
-            <Navbar />
-            <Hero />
+export default async function HomePage() {
+  const jobs = await listJobs();
+  const top = jobs.slice(0, 2);
+  const fresh = jobs.slice(2, 5);
 
-            <section className="w-full py-12 bg-gray-100">
-                <div className="max-w-5xl mx-auto px-4 space-y-6">
-                    <h2 className="text-3xl font-bold text-center text-gray-800">
-                        What People Are Saying
-                    </h2>
+  return (
+    <>
+      <Navbar />
+      <main className="mx-auto max-w-6xl px-4 pt-7">
+        <div className="grid items-start gap-6 lg:grid-cols-[1.35fr_.85fr]">
+          <section className="sheet pt-10 p-6 sm:p-9">
+            <span className="pin" aria-hidden="true" />
+            <h1 className="notice-title text-[clamp(2.9rem,7.4vw,5.4rem)]">
+              First jobs,{" "}
+              <span className="hl">pinned</span>{" "}
+              fresh daily.
+            </h1>
+            <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-ink/75 sm:text-lg">
+              Early-career tech roles at Indian startups and product teams:
+              internships and 0–3 year roles, plus hand-picked external
+              openings.
+            </p>
+            <SearchSlip />
+          </section>
 
-                    <div className="w-full  flex flex-col items-center">
-                        <Carousel opts={{ loop: true }} className="w-full " aria-label="Customer testimonials">
-                            <CarouselContent>
-                                {reviews.map((review, index) => (
-                                    <CarouselItem
-                                        key={index}
-                                        className="basis-full "
-                                    >
-                                        <Card className="w-full">
-                                            <CardContent className="flex flex-col items-center justify-center p-6 space-y-2">
-                                                <blockquote className="text-gray-600 italic text-center">
-                                                    &ldquo;{review.text}&rdquo;
-                                                </blockquote>
-                                                <cite className="text-md text-gray-700 font-semibold not-italic">
-                                                    {review.name}
-                                                </cite>
-                                                <div className="text-md text-gray-500">
-                                                    {review.role}
-                                                </div>
-                                            </CardContent>
-                                        </Card>
-                                    </CarouselItem>
-                                ))}
-                            </CarouselContent>
-                            <CarouselPrevious aria-label="Previous testimonial" />
-                            <CarouselNext aria-label="Next testimonial" />
-                        </Carousel>
-                    </div>
+          <aside className="flex flex-col gap-5">
+            {top.length > 0 ? (
+              top.map((job, index) => (
+                <div key={job.id} className={index === 1 ? "lg:ml-3" : ""}>
+                  <JobNotice
+                    job={job}
+                    tilt={index === 0 ? "left" : "right"}
+                    delay={120 + index * 90}
+                    animate
+                  />
                 </div>
-            </section>
-            <Footer />
-        </>
-    );
+              ))
+            ) : (
+              <div className="sheet pt-8 p-6">
+                <span className="pin" aria-hidden="true" />
+                <p className="font-display text-2xl uppercase">
+                  The board is empty, for now.
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-ink/70">
+                  No notices are pinned yet. If you are hiring, pin the first
+                  early-career role.
+                </p>
+                <Link href="/dashboard" className="btn-ink mt-4">
+                  Post a role
+                </Link>
+              </div>
+            )}
+          </aside>
+        </div>
+
+        {fresh.length > 0 && (
+          <section className="mt-10" aria-labelledby="fresh-heading">
+            <div className="mb-5 flex items-end justify-between gap-4">
+              <h2
+                id="fresh-heading"
+                className="font-display text-3xl tracking-wide uppercase sm:text-4xl"
+              >
+                Fresh on the board
+              </h2>
+              <Link
+                href="/jobs"
+                className="board-link inline-flex items-center gap-1.5 text-sm font-semibold"
+              >
+                See all jobs
+                <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {fresh.map((job, index) => (
+                <JobNotice
+                  key={job.id}
+                  job={job}
+                  tilt={index === 1 ? "left" : index === 2 ? "right" : "none"}
+                  delay={360 + index * 90}
+                  animate
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        <section className="sheet mt-12 grid gap-8 p-6 sm:p-8 md:grid-cols-2">
+          <div>
+            <h2 className="font-display text-2xl tracking-wide uppercase">
+              Looking for your first role?
+            </h2>
+            <p className="mt-2 max-w-[52ch] text-[15px] leading-relaxed text-ink/75">
+              Search the board, open a notice to read the full description, and
+              apply with your account. Every application you send stays listed
+              on your applications page.
+            </p>
+            <Link href="/jobs" className="btn-outline mt-5">
+              Browse the board
+            </Link>
+          </div>
+          <div className="border-t-2 border-dashed border-ink/25 pt-8 md:border-t-0 md:border-l-2 md:pt-0 md:pl-8">
+            <h2 className="font-display text-2xl tracking-wide uppercase">
+              Hiring early-career talent?
+            </h2>
+            <p className="mt-2 max-w-[52ch] text-[15px] leading-relaxed text-ink/75">
+              Create a company profile, pin your roles to the board, and read
+              every application in one place. No ATS required.
+            </p>
+            <Link href="/dashboard" className="btn-ink mt-5">
+              Post a role
+            </Link>
+          </div>
+        </section>
+
+      </main>
+      <Footer />
+    </>
+  );
 }

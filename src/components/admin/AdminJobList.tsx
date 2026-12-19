@@ -1,214 +1,119 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { ExternalLink, Trash2, Eye } from "lucide-react";
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { ExternalLink, Trash2 } from "lucide-react";
+import { formatDate, formatSalary, type Job } from "@/lib/types";
+import { isHttpUrl } from "@/lib/validation";
 
-interface AdminJob {
-  id: string;
-  title: string;
-  company: string;
-  location: string;
-  type: string;
-  salary: number;
-  description: string;
-  externalUrl: string;
-  createdAt: string;
-}
+export default function AdminJobList({ jobs }: { jobs: Job[] }) {
+  const router = useRouter();
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [error, setError] = useState("");
 
-function mapJobApiToCamel(job: unknown): AdminJob {
-  const j = job as {
-    id: string;
-    title: string;
-    company_name?: string;
-    company?: string;
-    location: string;
-    type: string;
-    salary: number;
-    description: string;
-    external_url?: string;
-    created_at?: string;
-  };
-  return {
-    id: j.id,
-    title: j.title,
-    company: j.company_name || j.company || "",
-    location: j.location,
-    type: j.type,
-    salary: j.salary,
-    description: j.description,
-    externalUrl: j.external_url ?? "",
-    createdAt: j.created_at ?? "",
-  };
-}
-
-export default function AdminJobList() {
-  const [jobs, setJobs] = useState<AdminJob[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    fetchAdminJobs();
-  }, []);
-
-  const fetchAdminJobs = async () => {
+  async function handleDelete(id: string) {
+    if (!window.confirm("Delete this external role from the board?")) return;
+    setBusyId(id);
+    setError("");
     try {
-      const response = await fetch("/api/admin/jobs");
-      if (response.ok) {
-        const data = await response.json();
-        setJobs(data.map(mapJobApiToCamel));
-      } else {
-        setError("Failed to fetch admin jobs");
-      }
-    } catch {
-      setError("Error fetching admin jobs");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleDeleteJob = async (jobId: string) => {
-    if (!confirm("Are you sure you want to delete this job?")) return;
-
-    try {
-      const response = await fetch(`/api/admin/jobs/${jobId}`, {
+      const response = await fetch(`/api/admin/jobs/${id}`, {
         method: "DELETE",
       });
-
-      if (response.ok) {
-        setJobs(jobs.filter(job => job.id !== jobId));
-      } else {
-        alert("Failed to delete job");
+      if (!response.ok) {
+        const data = (await response.json()) as { error?: string };
+        setError(data.error ?? "Failed to delete job");
+        return;
       }
+      router.refresh();
     } catch {
-      alert("Error deleting job");
+      setError("Network error — could not delete the role. Try again.");
+    } finally {
+      setBusyId(null);
     }
-  };
-
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString();
-  };
-
-  const formatSalary = (salary: number) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "INR",
-      minimumFractionDigits: 0,
-    }).format(salary);
-  };
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center py-8">
-        <div className="text-gray-500">Loading admin jobs...</div>
-      </div>
-    );
   }
 
-  if (error) {
+  if (jobs.length === 0) {
     return (
-      <div className="flex items-center justify-center py-8">
-        <div className="text-red-500">{error}</div>
+      <div className="sheet p-6 pt-8">
+        <span className="pin" aria-hidden="true" />
+        <p className="font-display text-2xl uppercase">
+          No external roles pinned yet.
+        </p>
+        <p className="mt-2 text-sm leading-relaxed text-ink/70">
+          Use the form to add a hand-picked external opening.
+        </p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h3 className="text-lg font-semibold">Admin Posted Jobs</h3>
-        <div className="text-sm text-gray-500">
-          {jobs.length} job{jobs.length !== 1 ? "s" : ""} posted
-        </div>
-      </div>
-
-      {jobs.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-center justify-center py-8">
-            <ExternalLink className="w-12 h-12 text-gray-400 mb-4" />
-            <h3 className="text-lg font-medium text-gray-600 mb-2">No admin jobs posted yet</h3>
-            <p className="text-gray-500 text-center">
-              Start posting external jobs to see them listed here.
-            </p>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="space-y-4">
-          {jobs.map((job) => (
-            <Card key={job.id}>
-              <CardContent className="p-6">
-                <div className="flex items-start justify-between">
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-2">
-                      <h4 className="text-lg font-semibold">{job.title}</h4>
-                      <span className="px-2 py-1 text-xs bg-blue-100 text-blue-800 rounded">
-                        External
-                      </span>
-                    </div>
-                    
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                      <div>
-                        <span className="text-sm text-gray-500">Company</span>
-                        <p className="font-medium">{job.company}</p>
-                      </div>
-                      <div>
-                        <span className="text-sm text-gray-500">Location</span>
-                        <p className="font-medium">{job.location}</p>
-                      </div>
-                      <div>
-                        <span className="text-sm text-gray-500">Salary</span>
-                        <p className="font-medium">{formatSalary(job.salary)}</p>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center gap-4 text-sm text-gray-500 mb-4">
-                      <span>Type: {job.type}</span>
-                      <span>Posted: {formatDate(job.createdAt)}</span>
-                    </div>
-
-                    <p className="text-gray-600 line-clamp-2 mb-4">
-                      {job.description}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-col gap-2 ml-4">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => job.externalUrl && window.open(job.externalUrl, "_blank")}
-                      className="flex items-center gap-2"
-                    >
-                      <Eye className="w-4 h-4" />
-                      View
-                    </Button>
-                    
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => job.externalUrl && window.open(job.externalUrl, "_blank")}
-                      className="flex items-center gap-2"
-                    >
-                      <ExternalLink className="w-4 h-4" />
-                      Apply
-                    </Button>
-                    
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleDeleteJob(job.id)}
-                      className="flex items-center gap-2 text-red-600 hover:text-red-700"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                      Delete
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+    <div className="space-y-5">
+      {error && (
+        <p
+          role="alert"
+          className="border-2 border-stamp bg-stamp/10 px-3 py-2 text-sm font-semibold text-stamp"
+        >
+          {error}
+        </p>
       )}
+      {jobs.map((job) => (
+        <article key={job.id} className="sheet p-5 pt-7 sm:p-6">
+          <span className="pin" aria-hidden="true" />
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="flex flex-wrap gap-x-2 text-[11px] font-bold tracking-[0.14em] text-ink/70 uppercase">
+                <span>{job.company_name}</span>
+                <span>{job.location}</span>
+              </p>
+              <h3 className="notice-title mt-1 text-2xl">
+                <Link
+                  href={`/jobs/${job.id}`}
+                  className="underline-offset-4 hover:underline hover:decoration-stamp hover:decoration-[3px]"
+                >
+                  {job.title}
+                </Link>
+              </h3>
+            </div>
+            <span className="stamp">{job.type}</span>
+          </div>
+          <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink/75">
+            <span className="font-bold text-ink">
+              {formatSalary(job.salary, job.type)}
+            </span>
+            <span>Posted {formatDate(job.created_at)}</span>
+            <span className="stamp stamp-ink">External</span>
+          </div>
+          <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-ink/75">
+            {job.description}
+          </p>
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <Link href={`/jobs/${job.id}`} className="btn-outline">
+              View notice
+            </Link>
+            {isHttpUrl(job.external_url ?? "") && (
+              <a
+                href={job.external_url!}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-ink inline-flex items-center gap-1.5 text-xs font-bold tracking-[0.12em] uppercase"
+              >
+                Apply link
+                <ExternalLink className="size-3.5" aria-hidden="true" />
+              </a>
+            )}
+            <button
+              type="button"
+              className="btn-outline ml-auto text-stamp"
+              onClick={() => handleDelete(job.id)}
+              disabled={busyId === job.id}
+            >
+              <Trash2 className="size-3.5" aria-hidden="true" />
+              {busyId === job.id ? "Deleting…" : "Delete"}
+            </button>
+          </div>
+        </article>
+      ))}
     </div>
   );
-} 
+}

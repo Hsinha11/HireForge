@@ -1,74 +1,89 @@
-import { auth, currentUser } from "@clerk/nextjs/server";
+import Link from "next/link";
 import { redirect } from "next/navigation";
-import { supabase } from "@/lib/supabase";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { requireUserId } from "@/lib/auth";
+import { listApplicationsForUser } from "@/lib/data";
+import { companyNameOf, formatDate } from "@/lib/types";
 
-interface Application {
-  id: string;
-  name: string;
-  email: string;
-  message: string;
-  job: {
-    title: string;
-    companies: {
-      name: string;
-    };
-  };
-}
+export const dynamic = "force-dynamic";
 
 export default async function ApplicationsPage() {
-  // Server-side protection
-  const { userId } = await auth();
-  
-  if (!userId) {
-    redirect("/sign-in");
-  }
+  const userId = await requireUserId();
+  if (!userId) redirect("/sign-in");
 
-  const user = await currentUser();
-
-  // Fetch applications from Supabase
-  const { data: apps, error } = await supabase
-    .from('applications')
-    .select(`
-      *,
-      jobs (
-        title,
-        companies (
-          name
-        )
-      )
-    `)
-    .order('created_at', { ascending: false });
-
-  if (error) {
-    console.error("Error fetching applications:", error);
-  }
-
-  const applications: Application[] = apps?.map(app => ({
-    id: app.id,
-    name: app.name,
-    email: app.email,
-    message: app.message,
-    job: {
-      title: app.jobs?.title || 'Unknown Job',
-      companies: {
-        name: app.jobs?.companies?.name || 'Unknown Company'
-      }
-    }
-  })) || [];
+  const applications = await listApplicationsForUser(userId);
 
   return (
-    <div className="max-w-4xl mx-auto py-10 space-y-6">
-      <h1 className="text-2xl font-bold text-blue-600">Your Applications</h1>
-      <p className="text-gray-600">Welcome back, {user?.firstName || user?.emailAddresses[0]?.emailAddress}!</p>
-      
-      {applications.length === 0 && <p>No applications yet.</p>}
-      {applications.map((a: Application) => (
-        <div key={a.id} className="bg-white shadow p-4 rounded">
-          <h2 className="font-semibold text-lg">{a.job.title} @ {a.job.companies.name}</h2>
-          <p className="text-sm text-gray-600">{a.name} ({a.email})</p>
-          <p className="mt-2">{a.message}</p>
+    <>
+      <Navbar />
+      <main className="mx-auto max-w-4xl px-4 pt-7">
+        <section className="sheet p-6 pt-10 sm:p-8">
+          <span className="pin" aria-hidden="true" />
+          <h1 className="notice-title text-4xl">Your applications</h1>
+          <p className="mt-2 max-w-[56ch] text-sm leading-relaxed text-ink/70">
+            Only you can see this list. Open a role to re-read the notice, or
+            head back to the board for more openings.
+          </p>
+          <Link href="/jobs" className="btn-ink mt-5">
+            Browse the board
+          </Link>
+        </section>
+
+        <div className="mt-6 space-y-5">
+          {applications.length === 0 ? (
+            <div className="sheet p-6 pt-8">
+              <span className="pin" aria-hidden="true" />
+              <p className="font-display text-2xl uppercase">
+                No applications sent yet.
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-ink/70">
+                Find a role that fits and apply; it takes about a minute.
+              </p>
+              <Link href="/jobs" className="btn-ink mt-4">
+                See open roles
+              </Link>
+            </div>
+          ) : (
+            applications.map((application) => (
+              <article key={application.id} className="sheet p-5 pt-7 sm:p-6">
+                <span className="pin" aria-hidden="true" />
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div>
+                    <p className="text-[11px] font-bold tracking-[0.14em] text-ink/70 uppercase">
+                      {application.jobs
+                        ? companyNameOf({
+                            company_name: application.jobs.company_name,
+                            companies: application.jobs.companies,
+                          })
+                        : "Company"}
+                    </p>
+                    <h2 className="notice-title mt-1 text-2xl">
+                      {application.jobs ? (
+                        <Link
+                          href={`/jobs/${application.job_id}`}
+                          className="underline-offset-4 hover:underline hover:decoration-stamp hover:decoration-[3px]"
+                        >
+                          {application.jobs.title}
+                        </Link>
+                      ) : (
+                        "Role"
+                      )}
+                    </h2>
+                  </div>
+                  <span className="text-xs text-ink/70">
+                    Sent {formatDate(application.created_at)}
+                  </span>
+                </div>
+                <p className="mt-3 border-t-2 border-dashed border-ink/25 pt-3 text-[15px] leading-relaxed whitespace-pre-line text-ink/85">
+                  {application.message}
+                </p>
+              </article>
+            ))
+          )}
         </div>
-      ))}
-    </div>
-  )
+      </main>
+      <Footer />
+    </>
+  );
 }

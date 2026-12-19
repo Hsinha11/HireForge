@@ -1,17 +1,31 @@
+import Link from "next/link";
 import { SignIn } from "@clerk/nextjs";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
 
-export default function Page() {
+export default function SignInPage() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 to-indigo-100 p-4">
-      <div className="w-full max-w-md">
-        <div className="bg-white rounded-lg shadow-xl p-6 border border-gray-200">
-          <div className="text-center mb-6 flex flex-col items-center justify-center gap-2">
-            <h1 className="text-2xl font-bold text-blue-900 mb-2">Welcome Back</h1>
-            <p className="text-blue-600">Sign in to your account to continue</p>
+    <>
+      <Navbar />
+      <main className="mx-auto flex max-w-md flex-col items-center px-4 pt-10">
+        <div className="sheet w-full p-6 pt-10 sm:p-8 sm:pt-10">
+          <span className="pin" aria-hidden="true" />
+          <h1 className="notice-title text-4xl">Welcome back</h1>
+          <p className="mt-2 text-sm leading-relaxed text-ink/70">
+            Sign in to apply for roles, post jobs or check applications.
+          </p>
+          <div className="mt-6 flex justify-center">
+            <SignIn />
           </div>
-          <SignIn />
+          <p className="mt-5 text-center text-sm text-ink/70">
+            New to HireForge?{" "}
+            <Link href="/sign-up" className="link-ink font-semibold">
+              Create an account
+            </Link>
+          </p>
         </div>
-      </div>
-    </div>
+      </main>
+      <Footer />
+    </>
   );
 }

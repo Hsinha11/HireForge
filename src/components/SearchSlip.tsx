@@ -1,0 +1,61 @@
+import SelectMenu from "@/components/SelectMenu";
+import { JOB_TYPES } from "@/lib/types";
+
+type Props = {
+  q?: string;
+  location?: string;
+  type?: string;
+};
+
+const typeOptions = [
+  { value: "", label: "All roles" },
+  ...JOB_TYPES.map((type) => ({ value: type, label: type })),
+];
+
+export default function SearchSlip({ q = "", location = "", type = "" }: Props) {
+  return (
+    <form
+      action="/jobs"
+      method="get"
+      className="mt-6 grid border-2 border-dashed border-ink/50 bg-paper-light sm:grid-cols-[1.2fr_.85fr_.85fr_auto]"
+      role="search"
+    >
+      <label className="flex flex-col gap-1 border-b-2 border-dashed border-ink/35 px-4 py-3 sm:border-r-2 sm:border-b-0">
+        <span className="field-label">Role or skill</span>
+        <input
+          type="search"
+          name="q"
+          defaultValue={q}
+          placeholder="Frontend, design…"
+          className="w-full bg-transparent font-display text-lg tracking-wide uppercase outline-none placeholder:text-ink/65"
+        />
+      </label>
+      <label className="flex flex-col gap-1 border-b-2 border-dashed border-ink/35 px-4 py-3 sm:border-r-2 sm:border-b-0">
+        <span className="field-label">Location</span>
+        <input
+          type="search"
+          name="location"
+          defaultValue={location}
+          placeholder="Bengaluru, remote…"
+          className="w-full bg-transparent font-display text-lg tracking-wide uppercase outline-none placeholder:text-ink/65"
+        />
+      </label>
+      <div className="flex flex-col gap-1 border-b-2 border-dashed border-ink/35 px-4 py-3 sm:border-r-2 sm:border-b-0">
+        <span className="field-label">Role type</span>
+        <SelectMenu
+          name="type"
+          defaultValue={type}
+          options={typeOptions}
+          ariaLabel="Role type"
+          variant="slip"
+        />
+      </div>
+      <button
+        type="submit"
+        className="cursor-pointer bg-ink px-6 py-4 font-display text-xl tracking-wide text-paper uppercase transition-colors hover:bg-[#2e2a20]"
+      >
+        Search
+      </button>
+    </form>
+  );
+}

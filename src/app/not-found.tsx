@@ -1,26 +1,31 @@
-// app/not-found.tsx
-'use client';
-
-import { Ghost } from "lucide-react";
-import Link from "next/link"; // Assuming you're using Next.js
+import Link from "next/link";
+import Navbar from "@/components/Navbar";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-white to-slate-100 text-center px-4">
-      <div className="flex items-center space-x-4 mb-6">
-        <h1 className="text-8xl font-extrabold text-red-600 italic">404</h1>
-        <Ghost className="w-30 h-30 text-red-500 animate-bounce" />
-      </div>
-      <h2 className="text-3xl font-semibold text-gray-800">Page Not Found</h2>
-      <p className="text-gray-500 mt-2 text-lg">
-        Sorry, the page you're looking for doesn't exist or has been moved.
-      </p>
-      <Link
-        href="/"
-        className="mt-6 inline-block px-6 py-3 text-white bg-blue-600 rounded-lg text-xl hover:bg-blue-700 transition-all duration-300 shadow-lg"
-      >
-        Go Back Home
-      </Link>
-    </div>
+    <>
+      <Navbar />
+      <main className="mx-auto flex max-w-xl flex-col px-4 pt-16">
+        <div className="sheet p-8 pt-10">
+          <span className="pin" aria-hidden="true" />
+          <p className="stamp">404</p>
+          <h1 className="notice-title mt-4 text-4xl">
+            This notice isn&apos;t on the board.
+          </h1>
+          <p className="mt-3 text-[15px] leading-relaxed text-ink/75">
+            The page may have been removed, or the link is mistyped. Head back
+            to the board and try again.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link href="/jobs" className="btn-ink">
+              Browse jobs
+            </Link>
+            <Link href="/" className="btn-outline">
+              Home
+            </Link>
+          </div>
+        </div>
+      </main>
+    </>
   );
 }

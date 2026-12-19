@@ -1,84 +1,133 @@
-'use client'
+import Link from "next/link";
+import { auth } from "@clerk/nextjs/server";
+import { SignedIn, SignedOut, UserButton } from "@clerk/nextjs";
+import { Menu } from "lucide-react";
+import { isAdmin } from "@/lib/auth";
 
-import Link from "next/link"
-import { useState, lazy, Suspense } from "react"
-import { Menu, X } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { UserButton, SignedIn, SignedOut } from "@clerk/nextjs"
+export default async function Navbar() {
+  const { userId } = await auth();
+  const admin = userId ? await isAdmin() : false;
 
-// Lazy load the RoleButtons component
-const RoleButtons = lazy(() => import('./RoleButtons'))
-
-export default function Navbar() {
-  const [isOpen, setIsOpen] = useState(false)
+  const links = [
+    { href: "/jobs", label: "Jobs" },
+    { href: "/companies", label: "Companies" },
+    { href: "/dashboard", label: "For companies" },
+  ];
 
   return (
-    <nav className="bg-white border-b shadow px-4 py-4">
-      <div className="max-w-full mx-auto flex items-center justify-between">
-        {/* Logo */}
-        <Link href="/" className="text-3xl font-bold text-blue-700 font-heading   hover:text-blue-800 ">HireForge
-          {/* <Image src="/logo.png" alt="HireForge" width={100} height={100} /> */}
+    <header className="px-4 pt-5">
+      <div className="sheet relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-4 sm:px-7">
+        <span className="pin hidden sm:block" aria-hidden="true" />
+        <Link
+          href="/"
+          className="font-display text-3xl tracking-wide uppercase sm:text-4xl"
+        >
+          HireForge
         </Link>
 
-        {/* Desktop Nav */}
-        <div className="hidden md:flex items-center space-x-4">
-          <Suspense fallback={<div className="w-20 h-8 bg-gray-200 rounded animate-pulse"></div>}>
-            <RoleButtons />
-          </Suspense>
-          
-          {/* Show UserButton when signed in */}
+        <nav className="hidden items-center gap-6 md:flex" aria-label="Main">
+          {links.map((link) => (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="text-[11px] font-bold tracking-[0.14em] text-ink uppercase underline-offset-4 hover:underline hover:decoration-stamp hover:decoration-2"
+            >
+              {link.label}
+            </Link>
+          ))}
+          {admin && (
+            <Link
+              href="/admin"
+              className="text-[11px] font-bold tracking-[0.14em] text-stamp uppercase underline-offset-4 hover:underline hover:decoration-2"
+            >
+              Admin
+            </Link>
+          )}
+          {userId && (
+            <Link
+              href="/applications"
+              className="text-[11px] font-bold tracking-[0.14em] text-ink uppercase underline-offset-4 hover:underline hover:decoration-stamp hover:decoration-2"
+            >
+              My applications
+            </Link>
+          )}
+        </nav>
+
+        <div className="hidden items-center gap-4 md:flex">
           <SignedIn>
             <UserButton afterSignOutUrl="/" />
           </SignedIn>
-          
-          {/* Show Login/Sign Up buttons when signed out */}
           <SignedOut>
-            <Link href="/sign-in">
-              <Button variant="outline" className="text-blue-600 hover:text-blue-800 cursor-pointer">Login</Button>
+            <Link href="/sign-in" className="link-ink text-sm font-semibold">
+              Sign in
             </Link>
-            <Link href="/sign-up">
-              <Button className="bg-blue-600 cursor-pointer hover:bg-blue-800">Sign Up</Button>
+            <Link href="/sign-up" className="btn-ink">
+              Sign up
             </Link>
           </SignedOut>
+          <Link
+            href="/dashboard"
+            className="btn-stamp -rotate-2 px-4 py-2.5 text-[11px]"
+          >
+            Post a job
+          </Link>
         </div>
 
-        {/* Mobile Toggle */}
-        <button 
-          className="md:hidden" 
-          onClick={() => setIsOpen(!isOpen)}
-          aria-label={isOpen ? "Close menu" : "Open menu"}
-          aria-expanded={isOpen}
-          aria-controls="mobile-menu"
-        >
-          {isOpen ? <X className="w-6 h-6 cursor-pointer" /> : <Menu className="w-6 h-6 cursor-pointer" />}
-        </button>
+        <details className="group relative md:hidden">
+          <summary
+            className="flex cursor-pointer list-none items-center gap-2 p-1 text-ink [&::-webkit-details-marker]:hidden"
+            aria-label="Open menu"
+          >
+            <Menu className="size-6" />
+          </summary>
+          <div className="sheet absolute top-full right-0 z-40 mt-3 flex w-64 flex-col gap-3 p-5">
+            {links.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="text-xs font-bold tracking-[0.14em] text-ink uppercase"
+              >
+                {link.label}
+              </Link>
+            ))}
+            {admin && (
+              <Link
+                href="/admin"
+                className="text-xs font-bold tracking-[0.14em] text-stamp uppercase"
+              >
+                Admin
+              </Link>
+            )}
+            {userId && (
+              <Link
+                href="/applications"
+                className="text-xs font-bold tracking-[0.14em] text-ink uppercase"
+              >
+                My applications
+              </Link>
+            )}
+            <div className="mt-2 flex flex-col gap-3 border-t border-dashed border-ink/30 pt-4">
+              <SignedIn>
+                <div className="flex items-center gap-3">
+                  <UserButton afterSignOutUrl="/" />
+                  <span className="text-xs text-ink/70">Account</span>
+                </div>
+              </SignedIn>
+              <SignedOut>
+                <Link href="/sign-in" className="link-ink text-sm font-semibold">
+                  Sign in
+                </Link>
+                <Link href="/sign-up" className="btn-ink">
+                  Sign up
+                </Link>
+              </SignedOut>
+              <Link href="/dashboard" className="btn-stamp">
+                Post a job
+              </Link>
+            </div>
+          </div>
+        </details>
       </div>
-
-      {/* Mobile Menu */}
-      {isOpen && (
-        <div id="mobile-menu" className="md:hidden mt-4 space-y-2" role="navigation" aria-label="Mobile navigation">
-          <Suspense fallback={<div className="w-full h-8 bg-gray-200 rounded animate-pulse"></div>}>
-            <RoleButtons />
-          </Suspense>
-          
-          <SignedIn>
-            <div className="flex justify-center">
-              <UserButton afterSignOutUrl="/" />
-            </div>
-          </SignedIn>
-          
-          <SignedOut>
-            <div className="flex flex-col space-y-2">
-              <Link href="/sign-in">
-                <Button variant="outline" className="w-full text-blue-600 hover:text-blue-800 cursor-pointer">Login</Button>
-              </Link>
-              <Link href="/sign-up">
-                <Button className="w-full bg-blue-600 cursor-pointer hover:bg-blue-800">Sign Up</Button>
-              </Link>
-            </div>
-          </SignedOut>
-        </div>
-      )}
-    </nav>
-  )
+    </header>
+  );
 }

@@ -1,7 +1,6 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
 # dependencies
-backend/node_modules
 /node_modules
 /.pnp
 .pnp.*
@@ -31,9 +30,10 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# env files (keep the example)
 .env*
-/backend/.env
+!.env.example
+
 # vercel
 .vercel
 
@@ -41,4 +41,19 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-/src/generated/prisma
+# local agent tooling
+.agents/
+.impeccable/
+skills-lock.json
+
+# design-tool provenance sidecars
+public/*.png.json
+public/*.webp.json
+
+# local caches and editor files
+.turbo/
+.swc/
+*.log
+.idea/
+.vscode/
+Thumbs.db

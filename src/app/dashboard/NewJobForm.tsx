@@ -1,223 +1,164 @@
-// "use client";
-
-// import { useState } from "react";
-// // import Navbar from "@/components/Navbar"
-
-// export default function NewJobForm({ companyId }: { companyId: string }) {
-//     const [form, setForm] = useState({
-//         title: "",
-//         type: "full-time",
-//         location: "",
-//         description: "",
-//         salary: "",
-//     });
-
-//     const [loading, setLoading] = useState(false);
-//     const [success, setSuccess] = useState(false);
-
-//     const handleChange = (
-//         e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-//     ) => {
-//         setForm({ ...form, [e.target.name]: e.target.value });
-//     };
-
-//     const handleSubmit = async (e: React.FormEvent) => {
-//         e.preventDefault();
-//         setLoading(true);
-
-//         const res = await fetch("http://localhost:4000/jobs", {
-//             method: "POST",
-//             headers: { "Content-Type": "application/json" },
-//             body: JSON.stringify({
-//                 ...form,
-//                 salary: parseInt(form.salary),
-//                 companyId,
-//             }),
-//         });
-
-//         if (res.ok) {
-//             setSuccess(true);
-//             setForm({
-//                 title: "",
-//                 type: "full-time",
-//                 location: "",
-//                 description: "",
-//                 salary: "",
-//             });
-//         }
-
-//         setLoading(false);
-//     };
-
-//     return ( 
-//         <main className="p-10 max-w-4xl mx-auto mt-10 mb-10 bg-gray-100 rounded-lg">
-//             <h1 className="text-3xl font-bold mb-6 text-center text-blue-600">
-//                 Post Job
-//             </h1>
-
-//             <form onSubmit={handleSubmit} className="space-y-4">
-//                 <input
-//                     name="title"
-//                     value={form.title}
-//                     onChange={handleChange}
-//                     placeholder="Job Title"
-//                     className="w-full p-2 pl-4 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-black placeholder:text-gray-600"
-//                     required
-//                 />
-//                 <input
-//                     name="location"
-//                     value={form.location}
-//                     onChange={handleChange}
-//                     placeholder="Location"
-//                     className="w-full p-2 pl-4 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-black placeholder:text-gray-600"
-//                     required
-//                 />
-//                 <input
-//                     name="salary"
-//                     value={form.salary}
-//                     onChange={handleChange}
-//                     placeholder="Salary"
-//                     type="number"
-//                     className="w-full p-2 pl-4 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-black placeholder:text-gray-600"
-//                     required
-//                 />
-//                 <textarea
-//                     name="description"
-//                     value={form.description}
-//                     onChange={handleChange}
-//                     placeholder="Job Description"
-//                     rows={4}
-//                     className="w-full p-2 pl-4 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-black placeholder:text-gray-600"
-//                     required
-//                 />
-//                 <button
-//                     type="submit"
-//                     disabled={loading}
-//                     className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-//                 >
-//                     {loading ? "Posting..." : "Post Job"}
-//                 </button>
-
-//                 {success && <p className="text-green-600">✅ Job posted!</p>}
-//             </form>
-//         </main>
-//     );
-// }
-
-
 "use client";
 
 import { useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { useRouter } from "next/navigation";
+import { JOB_TYPES } from "@/lib/types";
+import SelectMenu from "@/components/SelectMenu";
 
-export default function NewJobForm({ companyId }: { companyId: string }) {
-    const [form, setForm] = useState({
+export default function NewJobForm() {
+  const router = useRouter();
+  const [form, setForm] = useState({
+    title: "",
+    type: JOB_TYPES[0] as string,
+    location: "",
+    salary: "",
+    description: "",
+  });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
+
+  function update(field: keyof typeof form, value: string) {
+    setForm((current) => ({ ...current, [field]: value }));
+  }
+
+  async function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    setLoading(true);
+    setError("");
+    setSuccess(false);
+
+    try {
+      const response = await fetch("/api/jobs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...form,
+          salary: Number(form.salary),
+        }),
+      });
+      const data = (await response.json()) as { error?: string };
+
+      if (!response.ok) {
+        setError(data.error ?? "Failed to post job");
+        return;
+      }
+
+      setSuccess(true);
+      setForm({
         title: "",
-        type: "full-time",
+        type: JOB_TYPES[0],
         location: "",
-        description: "",
         salary: "",
-    });
+        description: "",
+      });
+      router.refresh();
+    } catch {
+      setError("Network error — could not post the role. Try again.");
+    } finally {
+      setLoading(false);
+    }
+  }
 
-    const [loading, setLoading] = useState(false);
-    const [success, setSuccess] = useState(false);
+  return (
+    <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+      <div>
+        <label htmlFor="job-title" className="field-label mb-1.5">
+          Role title
+        </label>
+        <input
+          id="job-title"
+          className="input"
+          value={form.title}
+          onChange={(event) => update("title", event.target.value)}
+          placeholder="Frontend Engineer"
+          required
+        />
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label htmlFor="job-type" className="field-label mb-1.5">
+                Role type
+              </label>
+              <SelectMenu
+                id="job-type"
+                name="type"
+                variant="input"
+                value={form.type}
+                onChange={(value) => update("type", value)}
+                options={JOB_TYPES.map((type) => ({
+                  value: type,
+                  label: type,
+                }))}
+              />
+            </div>
+        <div>
+          <label htmlFor="job-location" className="field-label mb-1.5">
+            Location
+          </label>
+          <input
+            id="job-location"
+            className="input"
+            value={form.location}
+            onChange={(event) => update("location", event.target.value)}
+            placeholder="Bengaluru / Remote"
+            required
+          />
+        </div>
+      </div>
+      <div>
+        <label htmlFor="job-salary" className="field-label mb-1.5">
+          Salary (INR)
+        </label>
+        <input
+          id="job-salary"
+          type="number"
+          min={0}
+          step={1}
+          className="input"
+          value={form.salary}
+          onChange={(event) => update("salary", event.target.value)}
+          placeholder="1200000"
+          required
+        />
+        <p className="mt-1 text-xs text-ink/70">
+          Annual CTC for full-time roles; monthly stipend for internships.
+        </p>
+      </div>
+      <div>
+        <label htmlFor="job-description" className="field-label mb-1.5">
+          Role description
+        </label>
+        <textarea
+          id="job-description"
+          className="input min-h-36 resize-y"
+          value={form.description}
+          onChange={(event) => update("description", event.target.value)}
+          placeholder="What the role involves, who it suits (0–3 years), and how to stand out."
+          required
+        />
+      </div>
 
-    const handleChange = (
-        e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-    ) => {
-        setForm({ ...form, [e.target.name]: e.target.value });
-    };
+      {error && (
+        <p
+          role="alert"
+          className="border-2 border-stamp bg-stamp/10 px-3 py-2 text-sm font-semibold text-stamp"
+        >
+          {error}
+        </p>
+      )}
+      {success && (
+        <p
+          role="status"
+          className="border-2 border-ink bg-mark/50 px-3 py-2 text-sm font-semibold"
+        >
+          Role pinned to the board.
+        </p>
+      )}
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault();
-        setLoading(true);
-
-        try {
-            const { error } = await supabase
-                .from('jobs')
-                .insert({
-                    title: form.title,
-                    type: form.type,
-                    location: form.location,
-                    description: form.description,
-                    salary: parseInt(form.salary),
-                    company_id: companyId,
-                })
-                .select()
-                .single();
-
-            if (error) {
-                console.error("Error creating job:", error);
-                alert("Failed to create job");
-            } else {
-                setSuccess(true);
-                setForm({
-                    title: "",
-                    type: "full-time",
-                    location: "",
-                    description: "",
-                    salary: "",
-                });
-            }
-        } catch (error) {
-            console.error("Error:", error);
-            alert("Failed to create job");
-        }
-
-        setLoading(false);
-    };
-
-    return ( 
-        <main className="p-10 max-w-4xl mx-auto mt-10 mb-10 bg-gray-100 rounded-lg">
-            <h1 className="text-3xl font-bold mb-6 text-center text-blue-600">
-                Post Job
-            </h1>
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-                <input
-                    name="title"
-                    value={form.title}
-                    onChange={handleChange}
-                    placeholder="Job Title"
-                    className="w-full p-2 pl-4 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-black placeholder:text-gray-600"
-                    required
-                />
-                <input
-                    name="location"
-                    value={form.location}
-                    onChange={handleChange}
-                    placeholder="Location"
-                    className="w-full p-2 pl-4 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-black placeholder:text-gray-600"
-                    required
-                />
-                <input
-                    name="salary"
-                    value={form.salary}
-                    onChange={handleChange}
-                    placeholder="Salary"
-                    type="number"
-                    className="w-full p-2 pl-4 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-black placeholder:text-gray-600"
-                    required
-                />
-                <textarea
-                    name="description"
-                    value={form.description}
-                    onChange={handleChange}
-                    placeholder="Job Description"
-                    rows={4}
-                    className="w-full p-2 pl-4 border rounded focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-black placeholder:text-gray-600"
-                    required
-                />
-                <button
-                    type="submit"
-                    disabled={loading}
-                    className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-                >
-                    {loading ? "Posting..." : "Post Job"}
-                </button>
-
-                {success && <p className="text-green-600">✅ Job posted!</p>}
-            </form>
-        </main>
-    );
+      <button type="submit" className="btn-stamp" disabled={loading}>
+        {loading ? "Pinning…" : "Pin role to the board"}
+      </button>
+    </form>
+  );
 }

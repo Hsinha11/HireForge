@@ -1,151 +1,222 @@
-// scripts/seed-supabase.ts
-import { createClient } from '@supabase/supabase-js'
-import dotenv from 'dotenv'
+// Seed HireForge with illustrative sample companies and roles.
+// All companies and URLs are fictional (.example domains).
+// Run with: npm run seed  (needs NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env)
 
-// Load environment variables
-dotenv.config({ path: '.env' })
+import { createClient } from "@supabase/supabase-js";
+import dotenv from "dotenv";
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+dotenv.config({ path: ".env" });
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  console.error('❌ Missing Supabase environment variables!')
-  console.error('Make sure you have NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY in your .env file')
-  process.exit(1)
+const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+if (!url || !serviceKey) {
+  console.error(
+    "Missing NEXT_PUBLIC_SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY in .env"
+  );
+  process.exit(1);
 }
 
-const supabase = createClient(supabaseUrl, supabaseAnonKey)
+const supabase = createClient(url, serviceKey, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+
+const companies = [
+  {
+    name: "Kettle Labs",
+    slug: "kettle-labs",
+    website: "https://kettlelabs.example",
+    location: "Bengaluru",
+    employees: "11–50",
+    tags: ["SaaS", "Billing"],
+    description:
+      "A small Bengaluru team building billing tools for neighbourhood cafés and cloud kitchens. Junior engineers ship customer-facing work in their first month.",
+    owner_id: "seed-kettle-labs",
+  },
+  {
+    name: "Postbox",
+    slug: "postbox",
+    website: "https://postbox.example",
+    location: "Remote",
+    employees: "1–10",
+    tags: ["Design tools", "Remote"],
+    description:
+      "Remote-first studio building a simple inbox for freelancers to collect briefs, files and invoices in one thread.",
+    owner_id: "seed-postbox",
+  },
+  {
+    name: "LedgerLeap",
+    slug: "ledger-leap",
+    website: "https://ledgerleap.example",
+    location: "Pune",
+    employees: "51–200",
+    tags: ["Fintech", "Payments"],
+    description:
+      "Pune-based fintech building reconciliation software for small lenders and cooperative banks.",
+    owner_id: "seed-ledger-leap",
+  },
+  {
+    name: "Mapkin",
+    slug: "mapkin",
+    website: "https://mapkin.example",
+    location: "Hyderabad",
+    employees: "51–200",
+    tags: ["Logistics", "Maps"],
+    description:
+      "Hyderabad logistics startup making route planning and delivery tracking software for local fleets.",
+    owner_id: "seed-mapkin",
+  },
+  {
+    name: "Chai Labs",
+    slug: "chai-labs",
+    website: "https://chailabs.example",
+    location: "Remote",
+    employees: "1–10",
+    tags: ["Consumer", "D2C"],
+    description:
+      "A tiny remote team building ordering and loyalty tools for independent tea shops across India.",
+    owner_id: "seed-chai-labs",
+  },
+];
+
+const jobsByCompany: Record<
+  string,
+  {
+    title: string;
+    type: string;
+    location: string;
+    salary: number;
+    description: string;
+  }[]
+> = {
+  "kettle-labs": [
+    {
+      title: "Frontend Engineer",
+      type: "Full-time",
+      location: "Bengaluru (Hybrid)",
+      salary: 1400000,
+      description:
+        "Work with the founding team on our billing dashboard: React and TypeScript screens, small data tables and the odd gnarly CSV import.\n\nWe look for 0–3 years of experience, comfort with React, and evidence you have shipped something people can click. Share a link to anything you built, even a side project.",
+    },
+  ],
+  postbox: [
+    {
+      title: "Product Design Intern",
+      type: "Internship",
+      location: "Remote (India)",
+      salary: 35000,
+      description:
+        "A three-month remote internship on the inbox and file-review flows. You will turn rough problems into simple screens, test them with freelancers, and hand clean files to engineering.\n\nPortfolio over pedigree. Figma or a similar tool is expected; curiosity is mandatory.",
+    },
+  ],
+  "ledger-leap": [
+    {
+      title: "Backend Engineer",
+      type: "Full-time",
+      location: "Pune (Hybrid)",
+      salary: 1200000,
+      description:
+        "Help build reconciliation APIs and scheduled jobs for small lenders. You will work in TypeScript and Postgres, write tests for money-moving paths, and learn why finance software is careful software.\n\n0–2 years of experience; strong fundamentals matter more than a long list of frameworks.",
+    },
+    {
+      title: "Junior Support Engineer",
+      type: "Full-time",
+      location: "Pune (On-site)",
+      salary: 600000,
+      description:
+        "Be the first human lenders talk to when a settlement looks off. You will triage tickets, reproduce issues, write clear notes for engineering, and improve the help docs as you go.\n\nGood for someone who enjoys debugging with people, not just code.",
+    },
+  ],
+  mapkin: [
+    {
+      title: "Junior QA Engineer",
+      type: "Full-time",
+      location: "Hyderabad (On-site)",
+      salary: 750000,
+      description:
+        "Test our route-planning and delivery-tracking apps on web and Android. You will write clear bug reports, keep a small regression checklist alive, and pair with developers before releases.\n\nNo prior work experience required — show us how you think about edge cases.",
+    },
+  ],
+  "chai-labs": [
+    {
+      title: "Frontend Intern",
+      type: "Internship",
+      location: "Remote (India)",
+      salary: 25000,
+      description:
+        "Six-month remote internship working on an ordering page and a loyalty dashboard for tea shops. React and Tailwind, small interfaces, real users.\n\nSend a link to something you have built and two lines on what you would improve in it.",
+    },
+  ],
+};
+
+const externalJobs = [
+  {
+    title: "Junior Data Analyst",
+    company_name: "Censusworks",
+    location: "Remote (India)",
+    type: "Full-time",
+    salary: 600000,
+    description:
+      "A hand-picked external listing: work with a small research team cleaning survey data, building simple dashboards and writing plain-language summaries.\n\nApply on the company's own careers page.",
+    external_url: "https://censusworks.example/careers/junior-data-analyst",
+    is_external: true,
+    posted_by: "admin",
+    admin_id: "seed-admin",
+  },
+];
 
 async function main() {
-  const companies = [
-    {
-      name: 'OpenAI',
-      slug: 'openai',
-      website: 'https://openai.com',
-      location: 'San Francisco, CA',
-      employees: '500-1000',
-      tags: ['AI', 'Research', 'Technology'],
-      description: 'Artificial intelligence research and deployment company.',
-    },
-    {
-      name: 'Stripe',
-      slug: 'stripe',
-      website: 'https://stripe.com',
-      location: 'San Francisco, CA',
-      employees: '1000-5000',
-      tags: ['Fintech', 'Payments', 'APIs'],
-      description: 'Online payment processing for internet businesses.',
-    },
-    {
-      name: 'Figma',
-      slug: 'figma',
-      website: 'https://figma.com',
-      location: 'Remote',
-      employees: '500-1000',
-      tags: ['Design', 'Collaboration', 'Software'],
-      description: 'Collaborative interface design tool.',
-    },
-  ];
+  console.log("Seeding HireForge sample data…");
 
-  console.log('🌱 Starting Supabase seeding...');
+  const ownerIds = companies.map((company) => company.owner_id);
+  const { error: deleteCompaniesError } = await supabase
+    .from("companies")
+    .delete()
+    .in("owner_id", ownerIds);
+  if (deleteCompaniesError) throw deleteCompaniesError;
 
-  // Insert companies
-  for (const company of companies) {
-    console.log(`Creating company: ${company.name}`);
-    
-    const { data: companyData, error: companyError } = await supabase
-      .from('companies')
-      .insert(company)
-      .select()
-      .single();
+  const { error: deleteAdminError } = await supabase
+    .from("jobs")
+    .delete()
+    .eq("admin_id", "seed-admin");
+  if (deleteAdminError) throw deleteAdminError;
 
-    if (companyError) {
-      console.error(`Error creating company ${company.name}:`, companyError);
-      continue;
-    }
+  const { data: insertedCompanies, error: companiesError } = await supabase
+    .from("companies")
+    .insert(companies)
+    .select("id, slug");
+  if (companiesError) throw companiesError;
 
-    console.log(`✅ Created company: ${company.name} with ID: ${companyData.id}`);
+  const idBySlug = new Map(
+    (insertedCompanies ?? []).map((company) => [company.slug, company.id])
+  );
 
-    // Add jobs for each company
-    const jobs = getJobsForCompany(company.slug);
-    
-    for (const job of jobs) {
-      console.log(`Creating job: ${job.title} for ${company.name}`);
-      
-      const { data: jobData, error: jobError } = await supabase
-        .from('jobs')
-        .insert({
-          ...job,
-          company_id: companyData.id,
-        })
-        .select()
-        .single();
+  const rows = companies.flatMap((company) =>
+    (jobsByCompany[company.slug] ?? []).map((job) => ({
+      ...job,
+      company_id: idBySlug.get(company.slug),
+      company_name: company.name,
+      is_external: false,
+      posted_by: "company",
+    }))
+  );
 
-      if (jobError) {
-        console.error(`Error creating job ${job.title}:`, jobError);
-      } else {
-        console.log(`✅ Created job: ${job.title} with ID: ${jobData.id}`);
-      }
-    }
+  if (rows.length > 0) {
+    const { error } = await supabase.from("jobs").insert(rows);
+    if (error) throw error;
   }
 
-  console.log('🎉 Seeding complete!');
+  const { error: externalError } = await supabase
+    .from("jobs")
+    .insert(externalJobs);
+  if (externalError) throw externalError;
+
+  console.log(
+    `Seeded ${companies.length} companies, ${rows.length} company jobs and ${externalJobs.length} external job.`
+  );
 }
 
-function getJobsForCompany(companySlug: string) {
-  const jobsByCompany: { [key: string]: any[] } = {
-    openai: [
-      {
-        title: 'Machine Learning Engineer',
-        type: 'Full-time',
-        description: 'Work on state-of-the-art AI models.',
-        location: 'Remote',
-        salary: 180000,
-      },
-      {
-        title: 'Product Manager',
-        type: 'Full-time',
-        description: 'Lead cross-functional teams building AI-powered products.',
-        location: 'San Francisco, CA',
-        salary: 150000,
-      },
-    ],
-    stripe: [
-      {
-        title: 'Backend Engineer',
-        type: 'Full-time',
-        description: 'Design scalable backend systems for global payments.',
-        location: 'Seattle, WA',
-        salary: 160000,
-      },
-    ],
-    figma: [
-      {
-        title: 'Frontend Developer',
-        type: 'Full-time',
-        description: 'Build performant UI components in a real-time collaboration environment.',
-        location: 'Remote',
-        salary: 140000,
-      },
-      {
-        title: 'UX Designer',
-        type: 'Contract',
-        description: 'Craft beautiful and intuitive user experiences.',
-        location: 'New York, NY',
-        salary: 120000,
-      },
-    ],
-  };
-
-  return jobsByCompany[companySlug] || [];
-}
-
-main()
-  .then(() => {
-    console.log('✅ Seeding completed successfully!');
-    process.exit(0);
-  })
-  .catch((error) => {
-    console.error('❌ Seeding failed:', error);
-    process.exit(1);
-  });
+main().catch((error) => {
+  console.error("Seed failed:", error);
+  process.exit(1);
+});

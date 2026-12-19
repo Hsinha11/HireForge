@@ -1,43 +1,36 @@
-'use client'
-
-import Link from "next/link"
+import Link from "next/link";
 
 export default function Footer() {
   return (
-    <footer className="bg-gray-900 text-white py-8 mt-10">
-      <div className="max-w-6xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8 ">
-        {/* Branding */}
+    <footer className="mt-16 border-t border-paper/15">
+      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h2 className="text-xl font-bold">HireForge</h2>
-          <p className="text-sm text-gray-50 mt-2">Connecting talent with opportunity.</p>
+          <p className="font-display text-2xl tracking-wide uppercase">
+            HireForge
+          </p>
+          <p className="mt-1 max-w-sm text-sm text-paper/70">
+            Early-career tech roles at Indian startups and product teams, pinned
+            fresh daily.
+          </p>
         </div>
-
-        {/* Navigation */}
-        <div>
-          <h3 className="font-semibold text-gray-100 mb-2">Navigation</h3>
-          <ul className="space-y-1">
-            <li><Link href="/" className="text-sm text-gray-100 hover:text-white">Home</Link></li>
-            <li><Link href="/jobs" className="text-sm text-gray-100 hover:text-white">Jobs</Link></li>
-            <li><Link href="/companies" className="text-sm text-gray-100 hover:text-white">Companies</Link></li>
-            <li><Link href="/contact" className="text-sm text-gray-100 hover:text-white">Contact</Link></li>
-          </ul>
-        </div>
-
-        {/* Socials */}
-        <div>
-          <h3 className="font-semibold text-gray-100 mb-2">Follow Us</h3>
-          <ul className="space-y-1">
-            <li><a href="#" className="text-sm text-gray-100 hover:text-white">GitHub</a></li>
-            <li><a href="#" className="text-sm text-gray-100 hover:text-white">LinkedIn</a></li>
-            <li><a href="#" className="text-sm text-gray-100 hover:text-white">Twitter</a></li>
-          </ul>
-        </div>
-      </div>
-
-      {/* Copyright */}
-      <div className="text-center text-md text-gray-300 mt-6">
-        © {new Date().getFullYear()} HireForge. All rights reserved.
+        <nav
+          className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-paper/80"
+          aria-label="Footer"
+        >
+          <Link href="/jobs" className="board-link">
+            Jobs
+          </Link>
+          <Link href="/companies" className="board-link">
+            Companies
+          </Link>
+          <Link href="/dashboard" className="board-link">
+            For companies
+          </Link>
+          <Link href="/applications" className="board-link">
+            My applications
+          </Link>
+        </nav>
       </div>
     </footer>
-  )
+  );
 }

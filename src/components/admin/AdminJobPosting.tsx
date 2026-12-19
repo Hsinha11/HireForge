@@ -1,182 +1,189 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-// import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ExternalLink, CheckCircle, AlertCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { JOB_TYPES } from "@/lib/types";
+import SelectMenu from "@/components/SelectMenu";
 
 export default function AdminJobPosting() {
-  const [formData, setFormData] = useState({
+  const router = useRouter();
+  const [form, setForm] = useState({
     title: "",
     company: "",
     location: "",
-    type: "",
+    type: JOB_TYPES[0] as string,
     salary: "",
     description: "",
     externalUrl: "",
   });
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
 
-  const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
-  };
+  function update(field: keyof typeof form, value: string) {
+    setForm((current) => ({ ...current, [field]: value }));
+  }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-    setSubmitStatus("idle");
+  async function handleSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    setLoading(true);
+    setError("");
+    setSuccess(false);
 
     try {
       const response = await fetch("/api/admin/jobs", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          ...formData,
-          salary: parseInt(formData.salary) || 0,
-          isExternal: true,
-          postedBy: "admin",
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, salary: Number(form.salary) }),
       });
+      const data = (await response.json()) as { error?: string };
 
-      if (response.ok) {
-        setSubmitStatus("success");
-        setFormData({
-          title: "",
-          company: "",
-          location: "",
-          type: "",
-          salary: "",
-          description: "",
-          externalUrl: "",
-        });
-      } else {
-        setSubmitStatus("error");
+      if (!response.ok) {
+        setError(data.error ?? "Failed to post job");
+        return;
       }
-    } catch (error) {
-      console.error("Error posting job:", error);
-      setSubmitStatus("error");
+
+      setSuccess(true);
+      setForm({
+        title: "",
+        company: "",
+        location: "",
+        type: JOB_TYPES[0],
+        salary: "",
+        description: "",
+        externalUrl: "",
+      });
+      router.refresh();
+    } catch {
+      setError("Network error — could not post the role. Try again.");
     } finally {
-      setIsSubmitting(false);
+      setLoading(false);
     }
-  };
+  }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-2 text-blue-600">
-        <ExternalLink className="w-5 h-5" />
-        <span className="font-medium">Post External Job</span>
+    <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+      <div>
+        <label htmlFor="admin-title" className="field-label mb-1.5">
+          Role title
+        </label>
+        <input
+          id="admin-title"
+          className="input"
+          value={form.title}
+          onChange={(event) => update("title", event.target.value)}
+          placeholder="Junior Data Analyst"
+          required
+        />
       </div>
-
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Job Title *</label>
-            <Input
-              value={formData.title}
-              onChange={(e) => handleInputChange("title", e.target.value)}
-              placeholder="e.g., Senior Software Engineer"
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Company *</label>
-            <Input
-              value={formData.company}
-              onChange={(e) => handleInputChange("company", e.target.value)}
-              placeholder="e.g., Google, Microsoft"
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Location *</label>
-            <Input
-              value={formData.location}
-              onChange={(e) => handleInputChange("location", e.target.value)}
-              placeholder="e.g., San Francisco, CA"
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Job Type *</label>
-            <Select value={formData.type} onValueChange={(value) => handleInputChange("type", value)}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select job type" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="full-time">Full-Time</SelectItem>
-                <SelectItem value="part-time">Part-Time</SelectItem>
-                <SelectItem value="contract">Contract</SelectItem>
-                <SelectItem value="internship">Internship</SelectItem>
-                <SelectItem value="freelance">Freelance</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-sm font-medium">Salary (INR) *</label>
-            <Input
-              type="number"
-              value={formData.salary}
-              onChange={(e) => handleInputChange("salary", e.target.value)}
-              placeholder="e.g., 120000"
-              required
-            />
-          </div>
-
-          <div className="space-y-2">
-            <label className="text-sm font-medium">External URL *</label>
-            <Input
-              type="url"
-              value={formData.externalUrl}
-              onChange={(e) => handleInputChange("externalUrl", e.target.value)}
-              placeholder="https://company.com/careers/job-id"
-              required
-            />
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <label className="text-sm font-medium">Job Description *</label>
-          <Textarea
-            value={formData.description}
-            onChange={(e) => handleInputChange("description", e.target.value)}
-            placeholder="Enter detailed job description..."
-            rows={6}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor="admin-company" className="field-label mb-1.5">
+            Company
+          </label>
+          <input
+            id="admin-company"
+            className="input"
+            value={form.company}
+            onChange={(event) => update("company", event.target.value)}
+            placeholder="Company name"
             required
           />
         </div>
+        <div>
+          <label htmlFor="admin-location" className="field-label mb-1.5">
+            Location
+          </label>
+          <input
+            id="admin-location"
+            className="input"
+            value={form.location}
+            onChange={(event) => update("location", event.target.value)}
+            placeholder="Remote / Mumbai"
+            required
+          />
+        </div>
+        <div>
+          <label htmlFor="admin-type" className="field-label mb-1.5">
+            Role type
+          </label>
+          <SelectMenu
+            id="admin-type"
+            name="type"
+            variant="input"
+            value={form.type}
+            onChange={(value) => update("type", value)}
+            options={JOB_TYPES.map((type) => ({
+              value: type,
+              label: type,
+            }))}
+          />
+        </div>
+        <div>
+          <label htmlFor="admin-salary" className="field-label mb-1.5">
+            Salary (INR)
+          </label>
+          <input
+            id="admin-salary"
+            type="number"
+            min={0}
+            step={1}
+            className="input"
+            value={form.salary}
+            onChange={(event) => update("salary", event.target.value)}
+            placeholder="600000"
+            required
+          />
+        </div>
+      </div>
+      <div>
+        <label htmlFor="admin-external-url" className="field-label mb-1.5">
+          External application URL
+        </label>
+        <input
+          id="admin-external-url"
+          type="url"
+          className="input"
+          value={form.externalUrl}
+          onChange={(event) => update("externalUrl", event.target.value)}
+          placeholder="https://company.com/careers/role-id"
+          required
+        />
+      </div>
+      <div>
+        <label htmlFor="admin-description" className="field-label mb-1.5">
+          Role description
+        </label>
+        <textarea
+          id="admin-description"
+          className="input min-h-32 resize-y"
+          value={form.description}
+          onChange={(event) => update("description", event.target.value)}
+          placeholder="What the role is, who it suits, and what to expect."
+          required
+        />
+      </div>
 
-        {submitStatus === "success" && (
-          <div className="flex items-center gap-2 p-3 bg-green-50 border border-green-200 rounded-md">
-            <CheckCircle className="w-5 h-5 text-green-600" />
-            <span className="text-green-800">Job posted successfully!</span>
-          </div>
-        )}
-
-        {submitStatus === "error" && (
-          <div className="flex items-center gap-2 p-3 bg-red-50 border border-red-200 rounded-md">
-            <AlertCircle className="w-5 h-5 text-red-600" />
-            <span className="text-red-800">Error posting job. Please try again.</span>
-          </div>
-        )}
-
-        <Button 
-          type="submit" 
-          disabled={isSubmitting}
-          className="w-full md:w-auto"
+      {error && (
+        <p
+          role="alert"
+          className="border-2 border-stamp bg-stamp/10 px-3 py-2 text-sm font-semibold text-stamp"
         >
-          {isSubmitting ? "Posting..." : "Post External Job"}
-        </Button>
-      </form>
-    </div>
+          {error}
+        </p>
+      )}
+      {success && (
+        <p
+          role="status"
+          className="border-2 border-ink bg-mark/50 px-3 py-2 text-sm font-semibold"
+        >
+          External role pinned to the board.
+        </p>
+      )}
+
+      <button type="submit" className="btn-stamp" disabled={loading}>
+        {loading ? "Pinning…" : "Pin external role"}
+      </button>
+    </form>
   );
-} 
+}

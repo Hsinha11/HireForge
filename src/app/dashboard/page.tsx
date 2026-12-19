@@ -1,133 +1,99 @@
-// import { auth, currentUser } from "@clerk/nextjs/server"
-// import { redirect } from "next/navigation"
-// import NewJobForm from "./NewJobForm";
-// import Link from "next/link";
-// import Navbar from "@/components/Navbar";
-// // import Link from "next/link";
-
-// interface Job {
-//   id: string;
-//   title: string;
-//   type: string;
-//   location: string;
-//   description: string;
-//   salary: number;
-// }
-
-// export default async function DashboardPage() {
-//   const { userId } = await auth()
-//   if (!userId) redirect("/sign-in")
-
-//   const user = await currentUser()
-//   const role = user?.unsafeMetadata?.role
-//   const slug = user?.unsafeMetadata?.slug as string | undefined
-
-//   if (role !== "company" || !slug) redirect("/")
-//   console.log(slug)
-//   const res = await fetch(`http://localhost:4000/companies/${slug}`, {
-//     cache: "no-store",
-//   })
-//   const company = await res.json()
-
-//   return (
-//     <>
-//     <Navbar />
-//     <main className="p-10 max-w-4xl mx-auto">
-//       <h1 className="text-3xl font-bold mb-6 text-center text-blue-600">📊 {company.name} Dashboard</h1>
-      
-//       {company.jobs.length === 0 ? (
-//         <p className="text-gray-500">You haven&apos;t posted any jobs yet.</p>
-//       ) : (
-//         <ul className="space-y-4">
-//           {company.jobs.map((job: Job) => (
-//             <li key={job.id} className="p-4 border rounded shadow-md bg-gray-100">
-//               <h2 className="text-xl font-semibold text-blue-600">{job.title}</h2>
-//               <p className="text-sm text-gray-600">{job.type} — {job.location}</p>
-//               <p className="text-sm text-gray-700 mt-2">{job.description.slice(0, 120)}...</p>
-//               <p className="text-sm text-gray-400 mt-1">₹ {job.salary}</p>
-//             </li>
-//           ))}
-//         </ul>
-//       )}
-//       {/* <Link href="/dashboard/applications" className="text-blue-500">View Applications</Link> */}
-//       <Link href="/dashboard/applications" className=" mt-10 text-center block w-full bg-blue-500 text-white p-2 rounded-md">View Applications</Link>
-//       <NewJobForm companyId={company.id} />
-//     </main>
-//       </>
-//   )
-// }
-
-
-import { auth, currentUser } from "@clerk/nextjs/server"
-import { redirect } from "next/navigation"
-import NewJobForm from "./NewJobForm";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import Navbar from "@/components/Navbar";
-import { supabase } from "@/lib/supabase";
+import Footer from "@/components/Footer";
+import JobNotice from "@/components/JobNotice";
+import NewJobForm from "./NewJobForm";
+import { requireUserId } from "@/lib/auth";
+import { getOwnedCompany } from "@/lib/data";
+import { ArrowRight } from "lucide-react";
 
-interface Job {
-  id: string;
-  title: string;
-  type: string;
-  location: string;
-  description: string;
-  salary: number;
-}
+export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
-  const { userId } = await auth()
-  if (!userId) redirect("/sign-in")
+  const userId = await requireUserId();
+  if (!userId) redirect("/sign-in");
 
-  const user = await currentUser()
-  const role = user?.unsafeMetadata?.role
-  const slug = user?.unsafeMetadata?.slug as string | undefined
-
-  if (role !== "company" || !slug) redirect("/")
-  
-  console.log(slug)
-  
-  // Fetch company and its jobs from Supabase
-  const { data: company, error: companyError } = await supabase
-    .from('companies')
-    .select(`
-      *,
-      jobs (*)
-    `)
-    .eq('slug', slug)
-    .single();
-
-  if (companyError) {
-    console.error("Error fetching company:", companyError);
-    throw new Error("Failed to fetch company");
-  }
-
-  if (!company) {
-    redirect("/");
-  }
+  const company = await getOwnedCompany(userId);
+  if (!company) redirect("/companies/create");
 
   return (
     <>
-    <Navbar />
-    <main className="p-10 max-w-4xl mx-auto">
-      <h1 className="text-3xl font-bold mb-6 text-center text-blue-600">📊 {company.name} Dashboard</h1>
-      
-      {company.jobs.length === 0 ? (
-        <p className="text-gray-500">You haven&apos;t posted any jobs yet.</p>
-      ) : (
-        <ul className="space-y-4">
-          {company.jobs.map((job: Job) => (
-            <li key={job.id} className="p-4 border rounded shadow-md bg-gray-100">
-              <h2 className="text-xl font-semibold text-blue-600">{job.title}</h2>
-              <p className="text-sm text-gray-600">{job.type} — {job.location}</p>
-              <p className="text-sm text-gray-700 mt-2">{job.description.slice(0, 120)}...</p>
-              <p className="text-sm text-gray-400 mt-1">₹ {job.salary}</p>
-            </li>
-          ))}
-        </ul>
-      )}
-      <Link href="/dashboard/applications" className=" mt-10 text-center block w-full bg-blue-500 text-white p-2 rounded-md">View Applications</Link>
-      <NewJobForm companyId={company.id} />
-    </main>
-      </>
-  )
+      <Navbar />
+      <main className="mx-auto max-w-6xl px-4 pt-7">
+        <section className="sheet p-6 pt-10 sm:p-8">
+          <span className="pin" aria-hidden="true" />
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h1 className="notice-title text-4xl">
+                {company.name} dashboard
+              </h1>
+              <p className="mt-2 text-sm text-ink/70">
+                Public page:{" "}
+                <Link
+                  href={`/companies/${company.slug}`}
+                  className="link-ink font-semibold"
+                >
+                  /companies/{company.slug}
+                </Link>
+              </p>
+            </div>
+            <Link href="/dashboard/applications" className="btn-outline">
+              Applications received
+              <ArrowRight className="size-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </section>
+
+        <div className="mt-8 grid items-start gap-8 lg:grid-cols-[.95fr_1.35fr]">
+          <section className="sheet p-6 pt-8">
+            <span className="pin" aria-hidden="true" />
+            <h2 className="notice-title text-3xl">Pin a new role</h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink/70">
+              It appears on the board and on your company page immediately.
+            </p>
+            <NewJobForm />
+          </section>
+
+          <section aria-labelledby="company-roles">
+            <div className="mb-5 flex items-end justify-between gap-4">
+              <h2
+                id="company-roles"
+                className="font-display text-3xl tracking-wide uppercase"
+              >
+                Roles you pinned
+              </h2>
+              <span className="text-sm text-paper/80">
+                {company.jobs.length}{" "}
+                {company.jobs.length === 1 ? "notice" : "notices"}
+              </span>
+            </div>
+
+            {company.jobs.length > 0 ? (
+              <div className="grid gap-5 sm:grid-cols-2">
+                {company.jobs.map((job, index) => (
+                  <JobNotice
+                    key={job.id}
+                    job={job}
+                    tilt={index % 2 === 1 ? "right" : "left"}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="sheet p-6 pt-8">
+                <span className="pin" aria-hidden="true" />
+                <p className="font-display text-2xl uppercase">
+                  No roles pinned yet.
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-ink/70">
+                  Use the form to pin your first early-career role.
+                </p>
+              </div>
+            )}
+          </section>
+        </div>
+      </main>
+      <Footer />
+    </>
+  );
 }
