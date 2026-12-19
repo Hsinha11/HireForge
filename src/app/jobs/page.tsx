@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { X } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import JobNotice from "@/components/JobNotice";
@@ -34,6 +35,19 @@ export default async function JobsPage({ searchParams }: Props) {
   });
 
   const hasFilters = Boolean(q || location || type);
+  function filterHref(overrides: {
+    q?: string;
+    location?: string;
+    type?: string;
+  }) {
+    const next = { q, location, type, ...overrides };
+    const search = new URLSearchParams();
+    if (next.q) search.set("q", next.q);
+    if (next.location) search.set("location", next.location);
+    if (next.type) search.set("type", next.type);
+    const query = search.toString();
+    return query ? `/jobs?${query}` : "/jobs";
+  }
 
   return (
     <>
@@ -52,17 +66,46 @@ export default async function JobsPage({ searchParams }: Props) {
           <SearchSlip q={q} location={location} type={type} />
         </section>
 
-        <div className="mt-8 flex items-center justify-between gap-4">
-          <p className="text-sm text-paper/80">
-            {jobs.length} {jobs.length === 1 ? "notice" : "notices"} on the
-            board
-            {q ? ` for “${q}”` : ""}
-            {location ? ` around “${location}”` : ""}
-            {type ? ` · ${type}` : ""}
-          </p>
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <p className="text-sm font-semibold text-paper">
+              {jobs.length} {jobs.length === 1 ? "notice" : "notices"} on the
+              board
+            </p>
+            {q && (
+              <Link
+                href={filterHref({ q: "" })}
+                aria-label={`Remove search filter ${q}`}
+                className="inline-flex items-center gap-1.5 border border-ink/25 bg-paper px-2.5 py-1.5 text-[11px] font-bold tracking-[0.1em] text-ink uppercase hover:bg-paper-light"
+              >
+                Search: {q}
+                <X className="size-3.5" aria-hidden="true" />
+              </Link>
+            )}
+            {location && (
+              <Link
+                href={filterHref({ location: "" })}
+                aria-label={`Remove location filter ${location}`}
+                className="inline-flex items-center gap-1.5 border border-ink/25 bg-paper px-2.5 py-1.5 text-[11px] font-bold tracking-[0.1em] text-ink uppercase hover:bg-paper-light"
+              >
+                Location: {location}
+                <X className="size-3.5" aria-hidden="true" />
+              </Link>
+            )}
+            {type && (
+              <Link
+                href={filterHref({ type: "" })}
+                aria-label={`Remove role type filter ${type}`}
+                className="inline-flex items-center gap-1.5 border border-ink/25 bg-paper px-2.5 py-1.5 text-[11px] font-bold tracking-[0.1em] text-ink uppercase hover:bg-paper-light"
+              >
+                Type: {type}
+                <X className="size-3.5" aria-hidden="true" />
+              </Link>
+            )}
+          </div>
           {hasFilters && (
             <Link href="/jobs" className="board-link text-sm font-semibold">
-              Clear filters
+              Clear all filters
             </Link>
           )}
         </div>

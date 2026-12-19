@@ -3,6 +3,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SearchSlip from "@/components/SearchSlip";
 import JobNotice from "@/components/JobNotice";
+import IndiaPinMap from "@/components/IndiaPinMap";
 import { listJobs } from "@/lib/data";
 import { ArrowRight } from "lucide-react";
 
@@ -19,7 +20,7 @@ export default async function HomePage() {
       <main className="mx-auto max-w-6xl px-4 pt-7">
         <div className="grid items-start gap-6 lg:grid-cols-[1.35fr_.85fr]">
           <section className="sheet pt-10 p-6 sm:p-9">
-            <span className="pin" aria-hidden="true" />
+            <span className="pin pin-drop" aria-hidden="true" />
             <h1 className="notice-title text-[clamp(2.9rem,7.4vw,5.4rem)]">
               First jobs,{" "}
               <span className="hl">pinned</span>{" "}
@@ -52,11 +53,11 @@ export default async function HomePage() {
                   The board is empty, for now.
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-ink/70">
-                  No notices are pinned yet. If you are hiring, pin the first
-                  early-career role.
+                  No notices posted yet. If you are hiring, post the first
+                  early-career job.
                 </p>
                 <Link href="/dashboard" className="btn-ink mt-4">
-                  Post a role
+                  Post a job
                 </Link>
               </div>
             )}
@@ -94,6 +95,8 @@ export default async function HomePage() {
           </section>
         )}
 
+        <IndiaPinMap jobs={jobs} />
+
         <section className="sheet mt-12 grid gap-8 p-6 sm:p-8 md:grid-cols-2">
           <div>
             <h2 className="font-display text-2xl tracking-wide uppercase">
@@ -113,11 +116,11 @@ export default async function HomePage() {
               Hiring early-career talent?
             </h2>
             <p className="mt-2 max-w-[52ch] text-[15px] leading-relaxed text-ink/75">
-              Create a company profile, pin your roles to the board, and read
+              Create a company profile, post jobs to the board, and read
               every application in one place. No ATS required.
             </p>
             <Link href="/dashboard" className="btn-ink mt-5">
-              Post a role
+              Post a job
             </Link>
           </div>
         </section>

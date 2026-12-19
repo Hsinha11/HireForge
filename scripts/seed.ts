@@ -21,6 +21,9 @@ const supabase = createClient(url, serviceKey, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
+const hoursAgo = (hours: number) =>
+  new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
+
 const companies = [
   {
     name: "Kettle Labs",
@@ -87,11 +90,13 @@ const jobsByCompany: Record<
     location: string;
     salary: number;
     description: string;
+    created_at: string;
   }[]
 > = {
   "kettle-labs": [
     {
       title: "Frontend Engineer",
+      created_at: hoursAgo(2),
       type: "Full-time",
       location: "Bengaluru (Hybrid)",
       salary: 1400000,
@@ -102,6 +107,7 @@ const jobsByCompany: Record<
   postbox: [
     {
       title: "Product Design Intern",
+      created_at: hoursAgo(7),
       type: "Internship",
       location: "Remote (India)",
       salary: 35000,
@@ -112,6 +118,7 @@ const jobsByCompany: Record<
   "ledger-leap": [
     {
       title: "Backend Engineer",
+      created_at: hoursAgo(28),
       type: "Full-time",
       location: "Pune (Hybrid)",
       salary: 1200000,
@@ -120,6 +127,7 @@ const jobsByCompany: Record<
     },
     {
       title: "Junior Support Engineer",
+      created_at: hoursAgo(96),
       type: "Full-time",
       location: "Pune (On-site)",
       salary: 600000,
@@ -130,6 +138,7 @@ const jobsByCompany: Record<
   mapkin: [
     {
       title: "Junior QA Engineer",
+      created_at: hoursAgo(50),
       type: "Full-time",
       location: "Hyderabad (On-site)",
       salary: 750000,
@@ -140,6 +149,7 @@ const jobsByCompany: Record<
   "chai-labs": [
     {
       title: "Frontend Intern",
+      created_at: hoursAgo(74),
       type: "Internship",
       location: "Remote (India)",
       salary: 25000,
@@ -152,6 +162,7 @@ const jobsByCompany: Record<
 const externalJobs = [
   {
     title: "Junior Data Analyst",
+    created_at: hoursAgo(32),
     company_name: "Censusworks",
     location: "Remote (India)",
     type: "Full-time",
@@ -159,6 +170,34 @@ const externalJobs = [
     description:
       "A hand-picked external listing: work with a small research team cleaning survey data, building simple dashboards and writing plain-language summaries.\n\nApply on the company's own careers page.",
     external_url: "https://censusworks.example/careers/junior-data-analyst",
+    is_external: true,
+    posted_by: "admin",
+    admin_id: "seed-admin",
+  },
+  {
+    title: "Junior Web Developer",
+    created_at: hoursAgo(46),
+    company_name: "Paperplane Studio",
+    location: "Mumbai (Hybrid)",
+    type: "Full-time",
+    salary: 550000,
+    description:
+      "A hand-picked external listing: work with a small Mumbai studio building campaign sites and simple booking flows for local businesses.\n\nApply on the company's own careers page.",
+    external_url: "https://paperplanestudio.example/careers/junior-web-developer",
+    is_external: true,
+    posted_by: "admin",
+    admin_id: "seed-admin",
+  },
+  {
+    title: "Data Analyst Intern",
+    created_at: hoursAgo(60),
+    company_name: "Lotus Metrics",
+    location: "Chennai (On-site)",
+    type: "Internship",
+    salary: 30000,
+    description:
+      "A hand-picked external listing: spend six months with a Chennai analytics team cleaning survey data, building small dashboards and presenting what the numbers say.\n\nApply on the company's own careers page.",
+    external_url: "https://lotusmetrics.example/careers/data-analyst-intern",
     is_external: true,
     posted_by: "admin",
     admin_id: "seed-admin",

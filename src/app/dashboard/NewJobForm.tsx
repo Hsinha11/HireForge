@@ -54,7 +54,7 @@ export default function NewJobForm() {
       });
       router.refresh();
     } catch {
-      setError("Network error — could not post the role. Try again.");
+      setError("Network error. Could not post the job. Try again.");
     } finally {
       setLoading(false);
     }
@@ -122,7 +122,7 @@ export default function NewJobForm() {
           required
         />
         <p className="mt-1 text-xs text-ink/70">
-          Annual CTC for full-time roles; monthly stipend for internships.
+          Annual CTC for full-time jobs; monthly stipend for internships.
         </p>
       </div>
       <div>
@@ -152,12 +152,12 @@ export default function NewJobForm() {
           role="status"
           className="border-2 border-ink bg-mark/50 px-3 py-2 text-sm font-semibold"
         >
-          Role pinned to the board.
+          Job posted to the board.
         </p>
       )}
 
       <button type="submit" className="btn-stamp" disabled={loading}>
-        {loading ? "Pinning…" : "Pin role to the board"}
+        {loading ? "Posting…" : "Post job"}
       </button>
     </form>
   );

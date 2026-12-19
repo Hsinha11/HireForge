@@ -16,6 +16,7 @@ type Props = {
   jobTitle: string;
   defaultName: string;
   defaultEmail: string;
+  triggerClassName?: string;
 };
 
 export default function ApplyModal({
@@ -23,6 +24,7 @@ export default function ApplyModal({
   jobTitle,
   defaultName,
   defaultEmail,
+  triggerClassName = "btn-stamp",
 }: Props) {
   const [name, setName] = useState(defaultName);
   const [email, setEmail] = useState(defaultEmail);
@@ -30,6 +32,9 @@ export default function ApplyModal({
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const stampDate = new Date()
+    .toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })
+    .toUpperCase();
 
   async function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -50,7 +55,7 @@ export default function ApplyModal({
       }
       setSubmitted(true);
     } catch {
-      setError("Network error — could not submit. Try again.");
+      setError("Network error. Could not submit. Try again.");
     } finally {
       setLoading(false);
     }
@@ -59,15 +64,28 @@ export default function ApplyModal({
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <button type="button" className="btn-stamp">
-          Apply for this role
+        <button type="button" className={triggerClassName}>
+          Apply for this job
         </button>
       </DialogTrigger>
       <DialogContent>
         {submitted ? (
-          <div>
-            <span className="stamp">Pinned</span>
-            <h2 className="notice-title mt-4 text-3xl">
+          <div role="status">
+            <div
+              aria-hidden="true"
+              className="stamp-press mx-auto w-fit -rotate-[4deg] border-[5px] border-double border-stamp px-7 py-4 text-center text-stamp"
+            >
+              <p className="text-[10px] font-bold tracking-[0.22em] uppercase">
+                HireForge
+              </p>
+              <p className="font-display text-4xl leading-none tracking-wide uppercase">
+                Received
+              </p>
+              <p className="mt-1 text-[11px] font-bold tracking-[0.16em] uppercase">
+                {stampDate}
+              </p>
+            </div>
+            <h2 className="notice-title mt-5 text-3xl">
               Application sent for {jobTitle}.
             </h2>
             <p className="mt-3 text-[15px] leading-relaxed text-ink/75">

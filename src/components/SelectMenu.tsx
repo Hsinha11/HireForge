@@ -41,6 +41,7 @@ export default function SelectMenu({
     options.findIndex((option) => option.value === current)
   );
   const [activeIndex, setActiveIndex] = useState(selectedIndex);
+  const [placement, setPlacement] = useState<"down" | "up">("down");
 
   useEffect(() => {
     if (!open) return;
@@ -59,6 +60,14 @@ export default function SelectMenu({
 
   function openMenu() {
     setActiveIndex(selectedIndex);
+    const rect = rootRef.current?.getBoundingClientRect();
+    if (rect) {
+      const menuHeight = Math.min(options.length * 44 + 8, 256);
+      const spaceBelow = window.innerHeight - rect.bottom;
+      setPlacement(
+        spaceBelow < menuHeight + 12 && rect.top > menuHeight + 12 ? "up" : "down"
+      );
+    }
     setOpen(true);
   }
 
@@ -145,7 +154,8 @@ export default function SelectMenu({
           role="listbox"
           aria-labelledby={buttonId}
           className={cn(
-            "absolute top-[calc(100%+4px)] right-0 left-0 z-40 max-h-64 overflow-auto border-2 border-ink bg-paper-light shadow-sheet",
+            "absolute right-0 left-0 z-40 max-h-64 overflow-auto border-2 border-ink bg-paper-light shadow-sheet",
+            placement === "up" ? "bottom-[calc(100%+4px)]" : "top-[calc(100%+4px)]",
             variant === "slip" && "min-w-52"
           )}
         >

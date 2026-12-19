@@ -23,15 +23,14 @@ export default async function AdminPage() {
           <span className="pin" aria-hidden="true" />
           <h1 className="notice-title text-4xl">Admin board</h1>
           <p className="mt-2 max-w-[56ch] text-sm leading-relaxed text-ink/70">
-            Hand-pick external early-career openings and send applicants
-            straight to the company&apos;s own application page.
+            Post hand-picked external early-career jobs and send applicants straight to the company&apos;s own application page.
           </p>
         </section>
 
         <div className="mt-8 grid items-start gap-8 lg:grid-cols-[.95fr_1.35fr]">
           <section className="sheet p-6 pt-8">
             <span className="pin" aria-hidden="true" />
-            <h2 className="notice-title text-3xl">Pin an external role</h2>
+            <h2 className="notice-title text-3xl">Post an external job</h2>
             <AdminJobPosting />
           </section>
 
@@ -41,10 +40,10 @@ export default async function AdminPage() {
                 id="admin-jobs"
                 className="font-display text-3xl tracking-wide uppercase"
               >
-                External roles pinned
+                External jobs posted
               </h2>
               <span className="text-sm text-paper/80">
-                {jobs.length} {jobs.length === 1 ? "notice" : "notices"}
+                {jobs.length} {jobs.length === 1 ? "job" : "jobs"}
               </span>
             </div>
             <AdminJobList jobs={jobs} />

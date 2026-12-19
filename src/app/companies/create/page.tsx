@@ -30,10 +30,10 @@ export default async function CreateCompanyPage() {
         <section className="sheet mt-4 p-6 pt-10 sm:p-9 sm:pt-12">
           <span className="pin" aria-hidden="true" />
           <h1 className="notice-title text-4xl sm:text-5xl">
-            Pin your company to the board
+            Put your company on the board
           </h1>
           <p className="mt-3 max-w-[58ch] text-[15px] leading-relaxed text-ink/75">
-            One profile per account. Once it is pinned you can post roles and
+            One profile per account. Once it is on the board you can post jobs and
             read every application they receive.
           </p>
           <CreateCompanyForm />

@@ -55,7 +55,7 @@ export default function AdminJobPosting() {
       });
       router.refresh();
     } catch {
-      setError("Network error — could not post the role. Try again.");
+      setError("Network error. Could not post the job. Try again.");
     } finally {
       setLoading(false);
     }
@@ -177,12 +177,12 @@ export default function AdminJobPosting() {
           role="status"
           className="border-2 border-ink bg-mark/50 px-3 py-2 text-sm font-semibold"
         >
-          External role pinned to the board.
+          External job posted to the board.
         </p>
       )}
 
       <button type="submit" className="btn-stamp" disabled={loading}>
-        {loading ? "Pinning…" : "Pin external role"}
+        {loading ? "Posting…" : "Post external job"}
       </button>
     </form>
   );

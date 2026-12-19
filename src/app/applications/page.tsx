@@ -46,8 +46,7 @@ export default async function ApplicationsPage() {
             </div>
           ) : (
             applications.map((application) => (
-              <article key={application.id} className="sheet p-5 pt-7 sm:p-6">
-                <span className="pin" aria-hidden="true" />
+              <article key={application.id} className="sheet p-5 sm:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <p className="text-[11px] font-bold tracking-[0.14em] text-ink/70 uppercase">

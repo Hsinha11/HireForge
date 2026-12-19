@@ -63,7 +63,7 @@ export default function CreateCompanyForm() {
       router.push("/dashboard");
       router.refresh();
     } catch {
-      setError("Network error — could not create the profile. Try again.");
+      setError("Network error. Could not create the profile. Try again.");
     } finally {
       setLoading(false);
     }
@@ -182,7 +182,7 @@ export default function CreateCompanyForm() {
       )}
 
       <button type="submit" className="btn-stamp" disabled={loading}>
-        {loading ? "Pinning…" : "Pin company to the board"}
+        {loading ? "Adding…" : "Add company to the board"}
       </button>
     </form>
   );

@@ -48,7 +48,7 @@ export default async function DashboardPage() {
         <div className="mt-8 grid items-start gap-8 lg:grid-cols-[.95fr_1.35fr]">
           <section className="sheet p-6 pt-8">
             <span className="pin" aria-hidden="true" />
-            <h2 className="notice-title text-3xl">Pin a new role</h2>
+            <h2 className="notice-title text-3xl">Post a new job</h2>
             <p className="mt-2 text-sm leading-relaxed text-ink/70">
               It appears on the board and on your company page immediately.
             </p>
@@ -61,7 +61,7 @@ export default async function DashboardPage() {
                 id="company-roles"
                 className="font-display text-3xl tracking-wide uppercase"
               >
-                Roles you pinned
+                Jobs you posted
               </h2>
               <span className="text-sm text-paper/80">
                 {company.jobs.length}{" "}
@@ -83,10 +83,10 @@ export default async function DashboardPage() {
               <div className="sheet p-6 pt-8">
                 <span className="pin" aria-hidden="true" />
                 <p className="font-display text-2xl uppercase">
-                  No roles pinned yet.
+                  No jobs posted yet.
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-ink/70">
-                  Use the form to pin your first early-career role.
+                  Use the form to post your first early-career job.
                 </p>
               </div>
             )}

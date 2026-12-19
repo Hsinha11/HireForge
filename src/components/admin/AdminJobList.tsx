@@ -13,7 +13,7 @@ export default function AdminJobList({ jobs }: { jobs: Job[] }) {
   const [error, setError] = useState("");
 
   async function handleDelete(id: string) {
-    if (!window.confirm("Delete this external role from the board?")) return;
+    if (!window.confirm("Delete this external job from the board?")) return;
     setBusyId(id);
     setError("");
     try {
@@ -27,7 +27,7 @@ export default function AdminJobList({ jobs }: { jobs: Job[] }) {
       }
       router.refresh();
     } catch {
-      setError("Network error — could not delete the role. Try again.");
+      setError("Network error. Could not delete the job. Try again.");
     } finally {
       setBusyId(null);
     }
@@ -38,10 +38,10 @@ export default function AdminJobList({ jobs }: { jobs: Job[] }) {
       <div className="sheet p-6 pt-8">
         <span className="pin" aria-hidden="true" />
         <p className="font-display text-2xl uppercase">
-          No external roles pinned yet.
+          No external jobs posted yet.
         </p>
         <p className="mt-2 text-sm leading-relaxed text-ink/70">
-          Use the form to add a hand-picked external opening.
+          Use the form to add a hand-picked external job.
         </p>
       </div>
     );
@@ -58,8 +58,7 @@ export default function AdminJobList({ jobs }: { jobs: Job[] }) {
         </p>
       )}
       {jobs.map((job) => (
-        <article key={job.id} className="sheet p-5 pt-7 sm:p-6">
-          <span className="pin" aria-hidden="true" />
+        <article key={job.id} className="sheet p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="flex flex-wrap gap-x-2 text-[11px] font-bold tracking-[0.14em] text-ink/70 uppercase">
@@ -89,7 +88,7 @@ export default function AdminJobList({ jobs }: { jobs: Job[] }) {
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <Link href={`/jobs/${job.id}`} className="btn-outline">
-              View notice
+              View job
             </Link>
             {isHttpUrl(job.external_url ?? "") && (
               <a
