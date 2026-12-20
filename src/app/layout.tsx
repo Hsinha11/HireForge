@@ -2,10 +2,33 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { ClerkProvider } from "@clerk/nextjs";
 
+const SITE_TITLE = "HireForge — early-career tech jobs in India";
+const SITE_DESCRIPTION =
+  "Internships and 0–3 year tech roles at Indian startups and product teams, plus hand-picked external openings.";
+
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : "http://localhost:3000");
+
 export const metadata: Metadata = {
-  title: "HireForge — early-career tech jobs in India",
-  description:
-    "Internships and 0–3 year tech roles at Indian startups and product teams, plus hand-picked external openings.",
+  metadataBase: new URL(siteUrl),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  applicationName: "HireForge",
+  openGraph: {
+    type: "website",
+    siteName: "HireForge",
+    locale: "en_IN",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
   icons: {
     icon: [
       { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Globe, MapPin, Users } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -13,6 +14,27 @@ export const dynamic = "force-dynamic";
 type Props = {
   params: Promise<{ slug: string }>;
 };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const company = await getCompanyBySlug(slug);
+  if (!company) return { title: "Company not found — HireForge" };
+  const description = company.description.slice(0, 155);
+  return {
+    title: `${company.name} — HireForge`,
+    description,
+    openGraph: {
+      type: "website",
+      title: `${company.name} — HireForge`,
+      description,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${company.name} — HireForge`,
+      description,
+    },
+  };
+}
 
 export default async function CompanyPage({ params }: Props) {
   const { slug } = await params;

@@ -46,8 +46,8 @@ A small, curated board for the start of a career in Indian tech — not an every
 ## Evidence on Hand
 
 - Real assets: brand logo and icon set in `public/`, site manifest.
-- Seed content: `scripts/seed.ts` with fictional OpenAI/Stripe/Figma companies and sample roles (illustrative only).
-- No real users, real testimonials, screenshots, press, or performance benchmarks exist. README screenshots are `via.placeholder.com` placeholders and its metrics are unverified.
+- Seed content: `scripts/seed.ts` fills the board with 14 fictional companies across 11 Indian cities plus remote, 28 company-posted roles and 9 curated external listings (illustrative only).
+- No real users, real testimonials, press, or performance benchmarks exist. README screenshots in `docs/screenshots/` are real captures of the seeded board.
 
 ## Product Principles
 

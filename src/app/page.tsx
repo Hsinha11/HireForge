@@ -5,12 +5,14 @@ import SearchSlip from "@/components/SearchSlip";
 import JobNotice from "@/components/JobNotice";
 import IndiaPinMap from "@/components/IndiaPinMap";
 import { listJobs } from "@/lib/data";
+import { boardStats } from "@/lib/job-stats";
 import { ArrowRight } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const jobs = await listJobs();
+  const stats = boardStats(jobs);
   const top = jobs.slice(0, 2);
   const fresh = jobs.slice(2, 5);
 
@@ -32,6 +34,34 @@ export default async function HomePage() {
               openings.
             </p>
             <SearchSlip />
+            {jobs.length > 0 && (
+              <div className="mt-6 grid grid-cols-3 gap-4 border-t-2 border-dashed border-ink/25 pt-4">
+                <div>
+                  <p className="font-display text-3xl leading-none sm:text-4xl">
+                    {stats.jobs}
+                  </p>
+                  <p className="mt-1.5 text-[11px] font-bold tracking-[0.14em] text-ink/70 uppercase">
+                    Open notices
+                  </p>
+                </div>
+                <div className="border-l-2 border-dashed border-ink/20 pl-4">
+                  <p className="font-display text-3xl leading-none sm:text-4xl">
+                    {stats.companies}
+                  </p>
+                  <p className="mt-1.5 text-[11px] font-bold tracking-[0.14em] text-ink/70 uppercase">
+                    Companies hiring
+                  </p>
+                </div>
+                <div className="border-l-2 border-dashed border-ink/20 pl-4">
+                  <p className="font-display text-3xl leading-none sm:text-4xl">
+                    {stats.cities}
+                  </p>
+                  <p className="mt-1.5 text-[11px] font-bold tracking-[0.14em] text-ink/70 uppercase">
+                    Cities &amp; remote
+                  </p>
+                </div>
+              </div>
+            )}
           </section>
 
           <aside className="flex flex-col gap-5">

@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
     optimizePackageImports: ["lucide-react", "@radix-ui/react-dialog"],
   },
   poweredByHeader: false,
+  outputFileTracingIncludes: {
+    "/**": ["./src/assets/og/**/*"],
+  },
   compiler: {
     removeConsole:
       process.env.NODE_ENV === "production" ? { exclude: ["error"] } : false,

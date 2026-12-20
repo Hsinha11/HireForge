@@ -30,9 +30,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const job = await getJobById(id);
   if (!job) return { title: "Job not found — HireForge" };
+  const company = companyNameOf(job);
+  const description = job.description.slice(0, 155);
   return {
-    title: `${job.title} at ${companyNameOf(job)} — HireForge`,
-    description: job.description.slice(0, 155),
+    title: `${job.title} at ${company} — HireForge`,
+    description,
+    openGraph: {
+      type: "article",
+      title: `${job.title} at ${company}`,
+      description,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${job.title} at ${company}`,
+      description,
+    },
   };
 }
 

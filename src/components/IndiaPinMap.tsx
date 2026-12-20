@@ -1,41 +1,15 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import {
-  INDIA_CITY_PINS,
   INDIA_MAP_HEIGHT,
   INDIA_MAP_PATH,
   INDIA_MAP_WIDTH,
 } from "@/lib/india-map";
+import { countJobsByCity } from "@/lib/job-stats";
 import type { Job } from "@/lib/types";
 
-type CityCount = { name: string; x: number; y: number; count: number };
-
-function countByCity(jobs: Job[]): { cities: CityCount[]; remote: number } {
-  const counts = new Map<string, number>();
-  let remote = 0;
-
-  for (const job of jobs) {
-    const location = job.location.toLowerCase();
-    const match = INDIA_CITY_PINS.find((city) =>
-      city.aliases.some((alias) => location.includes(alias))
-    );
-    if (match) {
-      counts.set(match.name, (counts.get(match.name) ?? 0) + 1);
-    } else if (location.includes("remote")) {
-      remote += 1;
-    }
-  }
-
-  return {
-    cities: INDIA_CITY_PINS.filter((city) => counts.has(city.name)).map(
-      (city) => ({ ...city, count: counts.get(city.name) ?? 0 })
-    ),
-    remote,
-  };
-}
-
 export default function IndiaPinMap({ jobs }: { jobs: Job[] }) {
-  const { cities, remote } = countByCity(jobs);
+  const { cities, remote } = countJobsByCity(jobs);
 
   return (
     <section

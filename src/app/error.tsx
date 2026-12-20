@@ -23,9 +23,8 @@ export default function ErrorPage({
           The board couldn&apos;t load.
         </h1>
         <p className="mt-3 text-[15px] leading-relaxed text-ink/75">
-          Check the Supabase environment variables and that the schema from{" "}
-          <code className="font-bold">supabase/schema.sql</code> has been run,
-          then try again.
+          The board is taking a short break. Give it another try in a moment —
+          new notices are pinned every day.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <button type="button" onClick={reset} className="btn-ink">

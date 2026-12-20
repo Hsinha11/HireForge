@@ -2,6 +2,30 @@
 
 A focused job board for early-career tech roles in India — internships and 0–3 year roles at startups and product teams, plus hand-picked external openings.
 
+**Live:** [hireforge-harianant-sinhas-projects.vercel.app](https://hireforge-harianant-sinhas-projects.vercel.app)
+
+![HireForge home page](docs/screenshots/home.webp)
+
+## Try it without an account
+
+Everything below is public and seeded with illustrative sample listings (fictional companies, `.example` domains):
+
+- **The board** — [`/jobs`](https://hireforge-harianant-sinhas-projects.vercel.app/jobs) lists every open notice and filters by role, company, location or role type.
+- **A job notice** — open any card to read the full listing with salary in INR, role facts, the company card and related notices. Applying asks you to sign in first.
+- **Where the notices are** — the home page pins every open notice to its city on a map of India; each pin filters the board.
+- **Company directory** — [`/companies`](https://hireforge-harianant-sinhas-projects.vercel.app/companies) and each company profile show the team, tags and open roles.
+- **Sharable previews** — every notice has its own generated Open Graph card, so links shared on WhatsApp or LinkedIn show the role and salary.
+
+Signing in with Clerk unlocks applying to jobs, the company dashboard (create a profile, post roles, read applicants) and the admin page for curated external listings.
+
+## Screenshots
+
+| | |
+| --- | --- |
+| ![Jobs board](docs/screenshots/jobs.webp) | ![Job notice](docs/screenshots/job.webp) |
+| ![Company profile](docs/screenshots/company.webp) | ![India pin map](docs/screenshots/map.webp) |
+| ![Company directory](docs/screenshots/companies.webp) | ![Mobile home](docs/screenshots/mobile-home.webp) |
+
 ## What it does
 
 - **Jobseekers** browse and filter jobs, open a notice, apply with their account, and track their own applications.
@@ -11,9 +35,10 @@ A focused job board for early-career tech roles in India — internships and 0�
 ## Stack
 
 - Next.js 15 (App Router) + React 19 + TypeScript
-- Tailwind CSS v4
+- Tailwind CSS v4, self-hosted Anton + Barlow
 - Clerk for authentication
 - Supabase (Postgres) as the single data store
+- Dynamic Open Graph images generated with `next/og`
 - Deployable to Vercel
 
 ## Setup
@@ -43,8 +68,9 @@ Requires Node.js 18+.
    | `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API |
    | `SUPABASE_SERVICE_ROLE_KEY` | Supabase → Project Settings → API (secret; server-only) |
    | `ADMIN_EMAILS` | Comma-separated Clerk account emails allowed into `/admin` |
+   | `NEXT_PUBLIC_SITE_URL` | Optional; canonical URL used for Open Graph metadata (Vercel's production URL is used automatically) |
 
-5. (Optional) Seed illustrative sample data. All seed companies and URLs are fictional (`.example` domains):
+5. (Optional) Seed illustrative sample data — 14 companies across 11 cities and remote, 28 company-posted roles and 9 curated external listings. All seed companies and URLs are fictional (`.example` domains):
 
    ```bash
    npm run seed
@@ -67,7 +93,7 @@ Requires Node.js 18+.
 | `npm run start` | Run the production server |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript check |
-| `npm run seed` | Insert the illustrative sample companies and jobs |
+| `npm run seed` | Replace the illustrative sample companies and jobs (37 listings) |
 
 ## Security model
 
@@ -83,7 +109,7 @@ Requires Node.js 18+.
 
 | Route | Access | Purpose |
 | --- | --- | --- |
-| `/` | Public | Landing page with latest jobs and search |
+| `/` | Public | Landing page with board stats, latest jobs, search and the city map |
 | `/jobs`, `/jobs/[id]` | Public | Browse, filter and read job notices; applying requires sign-in |
 | `/companies`, `/companies/[slug]` | Public | Company directory and profiles |
 | `/companies/create` | Signed in | Create the user's company profile (one per account) |
@@ -91,20 +117,25 @@ Requires Node.js 18+.
 | `/dashboard/applications` | Signed-in company owner | Applications received for the company's jobs |
 | `/applications` | Signed in | The user's own sent applications |
 | `/admin` | Admin emails | Post and delete external roles |
+| `/opengraph-image`, `/jobs/[id]/opengraph-image` | Public | Generated 1200×630 link-preview cards |
 
 ## Project structure
 
 ```
 src/
-  app/                  pages, API routes, layout, middleware
-  components/           Navbar, Footer, JobNotice, forms, admin components, UI primitives
+  app/                  pages, API routes, layout, middleware, Open Graph images
+  assets/og/            TTF fonts used by next/og image generation
+  components/           Navbar, Footer, JobNotice, IndiaPinMap, forms, admin components, UI primitives
   lib/
     auth.ts             Clerk + admin helpers
     supabase.ts         server-only service-role Supabase client
     data.ts             server-side queries
+    job-stats.ts        board stats + city counts for the map and home page
+    og.ts               shared colors and font loader for Open Graph images
     validation.ts       input helpers
     types.ts            shared types and formatters
   middleware.ts         Clerk route protection
+docs/screenshots/       screenshots used in this README
 public/fonts/           self-hosted Anton + Barlow (WOFF2)
 supabase/schema.sql     tables, constraints, indexes, RLS lock-down
 scripts/seed.ts         fictional sample data seed
