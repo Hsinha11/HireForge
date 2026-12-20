@@ -6,7 +6,7 @@ import JobNotice from "@/components/JobNotice";
 import ChalkTally from "@/components/ChalkTally";
 import IndiaPinMap from "@/components/IndiaPinMap";
 import { listJobs } from "@/lib/data";
-import { boardStats } from "@/lib/job-stats";
+import { boardStats, LOCATION_SUGGESTIONS } from "@/lib/job-stats";
 import { ArrowRight } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -34,7 +34,7 @@ export default async function HomePage() {
               internships and 0–3 year roles, plus hand-picked external
               openings.
             </p>
-            <SearchSlip />
+            <SearchSlip suggestions={LOCATION_SUGGESTIONS} />
           </section>
 
           <aside className="flex flex-col gap-5">

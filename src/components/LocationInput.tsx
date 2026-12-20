@@ -8,7 +8,9 @@ type Props = {
   suggestions: LocationSuggestion[];
   name?: string;
   id?: string;
+  value?: string;
   defaultValue?: string;
+  onChange?: (value: string) => void;
   placeholder?: string;
 };
 
@@ -16,7 +18,9 @@ export default function LocationInput({
   suggestions,
   name = "location",
   id,
+  value,
   defaultValue = "",
+  onChange,
   placeholder = "Bengaluru, remote…",
 }: Props) {
   const generatedId = useId();
@@ -24,12 +28,18 @@ export default function LocationInput({
   const listboxId = `${inputId}-listbox`;
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [value, setValue] = useState(defaultValue);
+  const [uncontrolled, setUncontrolled] = useState(defaultValue);
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
+  const current = value !== undefined ? value : uncontrolled;
+
+  function update(next: string) {
+    if (value === undefined) setUncontrolled(next);
+    onChange?.(next);
+  }
 
   const matches = useMemo(() => {
-    const needle = value.trim().toLowerCase();
+    const needle = current.trim().toLowerCase();
     if (!needle) return suggestions;
 
     const rank = (suggestion: LocationSuggestion) => {
@@ -50,7 +60,7 @@ export default function LocationInput({
           a.suggestion.label.localeCompare(b.suggestion.label)
       )
       .map((entry) => entry.suggestion);
-  }, [suggestions, value]);
+  }, [suggestions, current]);
 
   const expanded = open && matches.length > 0;
 
@@ -64,7 +74,7 @@ export default function LocationInput({
   }, [open]);
 
   function choose(label: string) {
-    setValue(label);
+    update(label);
     setOpen(false);
     setActiveIndex(-1);
     inputRef.current?.focus();
@@ -113,7 +123,7 @@ export default function LocationInput({
         id={inputId}
         type="search"
         name={name}
-        value={value}
+        value={current}
         placeholder={placeholder}
         autoComplete="off"
         role="combobox"
@@ -126,7 +136,7 @@ export default function LocationInput({
             : undefined
         }
         onChange={(event) => {
-          setValue(event.target.value);
+          update(event.target.value);
           setOpen(true);
           setActiveIndex(-1);
         }}

@@ -10,7 +10,7 @@ A focused job board for early-career tech roles in India — internships and 0�
 
 Everything below is public and seeded with illustrative sample listings (fictional companies, `.example` domains):
 
-- **The board** — [`/jobs`](https://hireforge-harianant-sinhas-projects.vercel.app/jobs) lists every open notice and filters by role, company, location or role type. Search matches are highlighted in marker yellow, and the location field autocompletes cities from the pin map (including aliases like "bangalore" or "gurgaon") plus remote.
+- **The board** — [`/jobs`](https://hireforge-harianant-sinhas-projects.vercel.app/jobs) lists every open notice and filters by role, company, location or role type. Filtering happens in the browser as you type (the URL still updates so filters can be shared), search matches are highlighted in marker yellow, and the location field autocompletes cities from the pin map (including aliases like "bangalore" or "gurgaon") plus remote.
 - **A job notice** — open any card to read the full listing with salary in INR, role facts, the company card and related notices. Applying asks you to sign in first.
 - **The board count** — chalk tally marks on the green board at the bottom of the hero count open notices, companies hiring and cities covered, straight from the database.
 - **Where the notices are** — the home page pins every open notice to its city on a map of India; each pin filters the board.

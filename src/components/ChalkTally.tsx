@@ -63,8 +63,11 @@ export default function ChalkTally({ jobs, companies, cities }: Props) {
           style={{ transform: `rotate(${i === 1 ? 0.8 : -0.8}deg)` }}
         >
           <Tally count={item.value} seed={i} />
-          <p className="mt-1.5 text-[11px] font-bold tracking-[0.14em] text-paper/65 uppercase">
-            <span className="text-paper">{item.value}</span> {item.label}
+          <p className="mt-1.5 flex items-baseline gap-1.5 text-[11px] font-bold tracking-[0.14em] text-paper/70 uppercase">
+            <span className="font-display text-xl leading-none tracking-normal text-paper">
+              {item.value}
+            </span>
+            {item.label}
           </p>
         </div>
       ))}
