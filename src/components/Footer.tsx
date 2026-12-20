@@ -19,6 +19,13 @@ export default async function Footer() {
             Early-career tech roles at Indian startups and product teams, pinned
             fresh daily.
           </p>
+          <p className="mt-3 max-w-md border-2 border-dashed border-paper/25 px-3 py-2 text-xs leading-relaxed text-paper/70">
+            <span className="font-bold text-paper/85 uppercase">
+              Board rules:
+            </span>{" "}
+            early-career roles only · free for jobseekers · external listings
+            checked by hand
+          </p>
         </div>
         <nav
           className="flex flex-wrap gap-x-6 gap-y-1 text-sm text-paper/80"

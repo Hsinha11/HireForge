@@ -3,6 +3,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import SearchSlip from "@/components/SearchSlip";
 import JobNotice from "@/components/JobNotice";
+import ChalkTally from "@/components/ChalkTally";
 import IndiaPinMap from "@/components/IndiaPinMap";
 import { listJobs } from "@/lib/data";
 import { boardStats } from "@/lib/job-stats";
@@ -34,34 +35,6 @@ export default async function HomePage() {
               openings.
             </p>
             <SearchSlip />
-            {jobs.length > 0 && (
-              <div className="mt-6 grid grid-cols-3 gap-4 border-t-2 border-dashed border-ink/25 pt-4">
-                <div>
-                  <p className="font-display text-3xl leading-none sm:text-4xl">
-                    {stats.jobs}
-                  </p>
-                  <p className="mt-1.5 text-[11px] font-bold tracking-[0.14em] text-ink/70 uppercase">
-                    Open notices
-                  </p>
-                </div>
-                <div className="border-l-2 border-dashed border-ink/20 pl-4">
-                  <p className="font-display text-3xl leading-none sm:text-4xl">
-                    {stats.companies}
-                  </p>
-                  <p className="mt-1.5 text-[11px] font-bold tracking-[0.14em] text-ink/70 uppercase">
-                    Companies hiring
-                  </p>
-                </div>
-                <div className="border-l-2 border-dashed border-ink/20 pl-4">
-                  <p className="font-display text-3xl leading-none sm:text-4xl">
-                    {stats.cities}
-                  </p>
-                  <p className="mt-1.5 text-[11px] font-bold tracking-[0.14em] text-ink/70 uppercase">
-                    Cities &amp; remote
-                  </p>
-                </div>
-              </div>
-            )}
           </section>
 
           <aside className="flex flex-col gap-5">
@@ -93,6 +66,14 @@ export default async function HomePage() {
             )}
           </aside>
         </div>
+
+        {jobs.length > 0 && (
+          <ChalkTally
+            jobs={stats.jobs}
+            companies={stats.companies}
+            cities={stats.cities}
+          />
+        )}
 
         {fresh.length > 0 && (
           <section className="mt-10" aria-labelledby="fresh-heading">

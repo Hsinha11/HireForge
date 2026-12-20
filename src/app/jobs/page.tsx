@@ -116,6 +116,7 @@ export default async function JobsPage({ searchParams }: Props) {
               <JobNotice
                 key={job.id}
                 job={job}
+                highlight={q}
                 tilt={
                   index % 3 === 1 ? "left" : index % 3 === 2 ? "right" : "none"
                 }
