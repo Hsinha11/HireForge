@@ -1,4 +1,6 @@
+import LocationInput from "@/components/LocationInput";
 import SelectMenu from "@/components/SelectMenu";
+import { LOCATION_SUGGESTIONS } from "@/lib/job-stats";
 import { JOB_TYPES } from "@/lib/types";
 
 type Props = {
@@ -30,16 +32,17 @@ export default function SearchSlip({ q = "", location = "", type = "" }: Props) 
           className="w-full bg-transparent font-display text-lg tracking-wide uppercase outline-none placeholder:text-ink/65"
         />
       </label>
-      <label className="flex flex-col gap-1 border-b-2 border-dashed border-ink/35 px-4 py-3 sm:border-r-2 sm:border-b-0">
-        <span className="field-label">Location</span>
-        <input
-          type="search"
+      <div className="flex flex-col gap-1 border-b-2 border-dashed border-ink/35 px-4 py-3 sm:border-r-2 sm:border-b-0">
+        <label htmlFor="search-location" className="field-label">
+          Location
+        </label>
+        <LocationInput
+          id="search-location"
           name="location"
           defaultValue={location}
-          placeholder="Bengaluru, remote…"
-          className="w-full bg-transparent font-display text-lg tracking-wide uppercase outline-none placeholder:text-ink/65"
+          suggestions={LOCATION_SUGGESTIONS}
         />
-      </label>
+      </div>
       <div className="flex flex-col gap-1 border-b-2 border-dashed border-ink/35 px-4 py-3 sm:border-r-2 sm:border-b-0">
         <span className="field-label">Role type</span>
         <SelectMenu

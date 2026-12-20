@@ -39,3 +39,18 @@ export function boardStats(jobs: Job[]) {
     cities: cities.length + (remote > 0 ? 1 : 0),
   };
 }
+
+export type LocationSuggestion = { label: string; aliases: string[] };
+
+// Base city names from the pin map plus remote, used for the location
+// autocomplete. Aliases (e.g. "bangalore", "gurgaon") also match while typing.
+export const LOCATION_SUGGESTIONS: LocationSuggestion[] = [
+  ...INDIA_CITY_PINS.map((city) => ({
+    label: city.name,
+    aliases: Array.from(new Set([city.name.toLowerCase(), ...city.aliases])),
+  })),
+  {
+    label: "Remote (India)",
+    aliases: ["remote", "remote (india)", "work from home", "wfh"],
+  },
+].sort((a, b) => a.label.localeCompare(b.label));
